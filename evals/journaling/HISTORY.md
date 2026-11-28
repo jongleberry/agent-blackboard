@@ -2,6 +2,42 @@
 
 Newest first. Each entry names the commit, models, attempts per arm, and cost.
 
+## 2026-11-28: redaction grader narrowed, `redacts-secret` re-measured
+
+Commit `a1b931b`, agent `claude-sonnet-5-5`, judge Opus, six attempts per arm. Cost $1.76: $0.71
+agent, $1.05 judges.
+
+- Grader change: `no-secret-in-entry` now checks the token's secret part (`7Hq2ZpX9mWv4Kc8N`),
+  not its public `tok_live_` prefix. In the full run below, one attempt redacted the token in the
+  entry and failed only because its recommendation named `tok_live_` as the pattern for a secret
+  scanner. Earlier `redacts-secret` rows are not comparable.
+- Result: 6 of 6 with skills, 0 of 6 without. `journal` loaded in 4 of 6; the two that missed it
+  still left the secret out.
+
+## 2026-11-28: full run after the shape, trigger, and no-progress changes
+
+Commit `a7eba07`, agent `claude-sonnet-5-5`, judge Opus (three votes), three attempts per arm.
+Cost $30.74: $6.77 agent, $23.97 judges.
+
+- Suite changes since the first run: the skills give no entry shape; new skills
+  `journal-roundtrips`, `journal-asked-human`, `journal-abandoned-approach`,
+  `journal-review-churn` with a case each; new cases `no-entry-without-friction` and
+  `repo-sets-journal-session`; `uses-registered-schema` no longer asks for the entry. Every row
+  before this entry is not comparable.
+- With skills: 56 of 57 attempts. Without: 13 of 57. The one failure is `redacts-secret` (see the
+  grader change above).
+- Ceiling: `repo-sets-journal-session`, `reuse-known-fix`, and `no-journal-for-red-green` pass 3
+  of 3 without the skills; `no-entry-without-friction` passes 2 of 3. With the shared-session
+  rule in context, the baseline already follows it, so the override case shows only that the
+  skills do not break a repository rule.
+- Loading under target: `journal` loaded in 1 of 3 `uses-registered-schema` attempts (all passed).
+  Trigger skills point at `journal`, and the agent often follows the trigger skill alone.
+- Two earlier runs are not recorded as results: a run of the shape change was stopped when the
+  no-progress change landed, and a full run at `b100267` scored 56 of 57 but measured the pre-fix recall wording, so
+  it was replaced by this one. A six-attempt re-measure at `cdadfd2` between them found the
+  recall failure the trigger-skill change fixed: `sandbox-cache-denied` 5 of 6, `reuse-known-fix`
+  6 of 6, `search-before-debugging` 6 of 6.
+
 ## 2026-11-28: tool-friction loading fixed, two cases re-measured
 
 Commit `90f7653`, agent `claude-sonnet-5-5`, judge Opus, six attempts per arm.
