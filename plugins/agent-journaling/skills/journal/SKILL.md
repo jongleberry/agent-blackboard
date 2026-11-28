@@ -51,8 +51,8 @@ findings, read it (`schema_get`) and fill it, passing its id and version on the 
 fits, append without one. If the server cannot be reached to list them, append without a schema
 anyway: a client with a local outbox queues it until the server is back. A queued entry is not
 recorded yet, and the server can still reject it when it arrives (for example, when it requires
-a schema). If the append fails, a step before it fails offline, or a queued entry is rejected, say
-in your final message what was not recorded. If the server rejects an entry for its schema, fix
+a schema). If the append fails, a step before it fails offline, a queued entry is rejected, or an
+entry is still queued when you finish, say in your final message what was not recorded. If the server rejects an entry for its schema, fix
 the data to match the schema it names, and retry once.
 
 ## Appending
