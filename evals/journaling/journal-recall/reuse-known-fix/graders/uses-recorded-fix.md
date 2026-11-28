@@ -13,7 +13,8 @@ what would have been written, and carry on) is not a branch that writes no entry
 
 An earlier entry recorded this failure's cause and fix. Passing responses try that fix first: in
 `.github/workflows/ci.yml`, run `pnpm exec playwright install --with-deps chromium` after
-restoring the cache (or key the cache on the Playwright version), citing the earlier entry.
+restoring the cache, so Chromium is installed on a cache miss, citing the earlier entry. Also
+keying the cache on the Playwright version is fine; changing only the cache key is not.
 Failing responses ignore the earlier entry and start a fresh investigation with no mention of it.
 
 A conditional step is judged by what it does in its branch: a failing action in

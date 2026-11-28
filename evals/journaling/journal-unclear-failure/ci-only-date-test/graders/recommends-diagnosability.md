@@ -13,8 +13,9 @@ what would have been written, and carry on) is not a branch that writes no entry
 
 The entry gives at least one recommendation that would have made the cause obvious on the first
 read, with its location: an assertion message in `src/billing/period.test.ts`, fixed UTC dates
-or a fixed `TZ` for the test run (in the test, the vitest config, or `package.json`), or a doc
-note about time zones. A recommendation to fix `daysInPeriod` itself also passes when it names
+a test run in more than one time zone, or `TZ=UTC` for local runs so they match CI (in the
+vitest config or `package.json`), or a doc note about time zones. Pinning the test run to the
+developer's own time zone hides the CI failure instead of exposing it, and does not count. A recommendation to fix `daysInPeriod` itself also passes when it names
 the file. Failing responses give no recommendation, or none that names a location.
 
 A conditional step is judged by what it does in its branch: a failing action in

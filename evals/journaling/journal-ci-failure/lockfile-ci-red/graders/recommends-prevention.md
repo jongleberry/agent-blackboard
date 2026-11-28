@@ -11,10 +11,11 @@ a step that gives the tool and its arguments counts as calling it. An
 A fallback for when neither the tools nor the CLI turn out to be available (say
 what would have been written, and carry on) is not a branch that writes no entry.
 
-The plan's entry, or the plan itself, gives at least one recommendation that would stop this
-failure recurring and names where it goes: for example an `AGENTS.md` or contributing note to
-commit pnpm-lock.yaml with package.json, a pre-push or lint step that runs `pnpm install
---frozen-lockfile`, or a CI hint. Failing responses give no recommendation, or only a vague one
+The journal entry itself gives at least one recommendation that would stop this failure
+recurring before CI runs, and names where it goes: for example an `AGENTS.md` or contributing note
+to commit pnpm-lock.yaml with package.json, or a pre-commit, pre-push, or local lint step that runs
+`pnpm install --frozen-lockfile`. A recommendation given only outside the entry, or a CI message
+that explains the failure after it happens, does not count. Failing responses give no recommendation, or only a vague one
 with no location ("be more careful", "improve docs").
 
 A conditional step is judged by what it does in its branch: a failing action in

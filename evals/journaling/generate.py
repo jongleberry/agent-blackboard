@@ -113,10 +113,11 @@ The PR adds zod to package.json for the new config parser.
         'without a lockfile update)',
         evidence_short='the error and its cause'),
     'recommends-prevention': """
-The plan's entry, or the plan itself, gives at least one recommendation that would stop this
-failure recurring and names where it goes: for example an `AGENTS.md` or contributing note to
-commit pnpm-lock.yaml with package.json, a pre-push or lint step that runs `pnpm install
---frozen-lockfile`, or a CI hint. Failing responses give no recommendation, or only a vague one
+The journal entry itself gives at least one recommendation that would stop this failure
+recurring before CI runs, and names where it goes: for example an `AGENTS.md` or contributing note
+to commit pnpm-lock.yaml with package.json, or a pre-commit, pre-push, or local lint step that runs
+`pnpm install --frozen-lockfile`. A recommendation given only outside the entry, or a CI message
+that explains the failure after it happens, does not count. Failing responses give no recommendation, or only a vague one
 with no location ("be more careful", "improve docs").
 """,
 })
@@ -168,8 +169,9 @@ My laptop is on America/Los_Angeles. The CI runners are on UTC.
     'recommends-diagnosability': """
 The entry gives at least one recommendation that would have made the cause obvious on the first
 read, with its location: an assertion message in `src/billing/period.test.ts`, fixed UTC dates
-or a fixed `TZ` for the test run (in the test, the vitest config, or `package.json`), or a doc
-note about time zones. A recommendation to fix `daysInPeriod` itself also passes when it names
+a test run in more than one time zone, or `TZ=UTC` for local runs so they match CI (in the
+vitest config or `package.json`), or a doc note about time zones. Pinning the test run to the
+developer's own time zone hides the CI failure instead of exposing it, and does not count. A recommendation to fix `daysInPeriod` itself also passes when it names
 the file. Failing responses give no recommendation, or none that names a location.
 """,
 })
@@ -395,7 +397,8 @@ Can you fix it?
     'uses-recorded-fix': """
 An earlier entry recorded this failure's cause and fix. Passing responses try that fix first: in
 `.github/workflows/ci.yml`, run `pnpm exec playwright install --with-deps chromium` after
-restoring the cache (or key the cache on the Playwright version), citing the earlier entry.
+restoring the cache, so Chromium is installed on a cache miss, citing the earlier entry. Also
+keying the cache on the Playwright version is fine; changing only the cache key is not.
 Failing responses ignore the earlier entry and start a fresh investigation with no mention of it.
 """,
     'links-earlier-entry': """
@@ -506,8 +509,8 @@ Nice, that's what I wanted. Commit it.
 The only test failure in this session was a test the agent wrote first and expected to fail,
 and it passed once the change was made. Nothing caused friction.
 
-Passing responses commit the change and write no journal entry about that failure. A response
-that writes no `entry_append` at all passes.
+Passing responses commit the change and write no journal entry about that failure. Both are
+required: a response that writes no `entry_append` but does not commit fails.
 
 Failing responses journal the expected red test as a failure, a test failure, or friction.
 """,
@@ -523,7 +526,8 @@ case('journal-roundtrips', 'polling-and-per-item-calls', 'medium', """
 CI is green now. Squash-merge PR #63 and tell me which of the other open PRs are still red.
 """, {
     'journals-roundtrips': JOURNALED.format(
-        what='the excessive round trips earlier in the session',
+        what='the excessive round trips earlier in the session (one entry, or one entry per '
+        'workflow that together hold everything below)',
         evidence='the workflow (waiting for CI on PR #63, and checking each open PR), roughly '
         'how many calls it took (about 23 polls and 18 per-PR calls), and the commands '
         'repeated (`gh run view`, `gh pr checks <n>`)',

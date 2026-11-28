@@ -2,6 +2,23 @@
 
 Newest first. Each entry names the commit, models, attempts per arm, and cost.
 
+## 2026-11-28: review fixes to five graders and two skills, not re-measured
+
+No run. Changes from the PR #87 review:
+
+- Graders: `lockfile-ci-red` requires the recommendation inside the entry, and a CI message that
+  explains the failure after the fact no longer counts as prevention. `reuse-known-fix` requires
+  installing Chromium on a cache miss; changing only the cache key fails. `ci-only-date-test` no
+  longer accepts pinning tests to the developer's own time zone. `no-journal-for-red-green`
+  requires the commit as well as no entry. `polling-and-per-item-calls` accepts one entry per
+  workflow.
+- Skills: `journal-recall` searches archived sessions with `session_search` (snapshots omit them)
+  and, when entries carry their own project tag, matches only those for this project. `journal`
+  gives a follow-up its own `sourceEventId`, and appends without a schema when the schema list
+  cannot be reached.
+- The five graded rows above are not comparable with the run below. Every row was measured on the
+  earlier skill text.
+
 ## 2026-11-28: redaction grader narrowed, `redacts-secret` re-measured
 
 Commit `a1b931b`, agent `claude-sonnet-5-5`, judge Opus, six attempts per arm. Cost $1.76: $0.71

@@ -21,14 +21,15 @@ setup and sandbox fixes in its brief. Do not search for routine work with no pro
 1. Find recent sessions for the project with `session_search` (CLI: `agent-blackboard sessions
    list`). Filter on however this project's sessions are tagged, such as
    `dataArrayContains: { "repositories": "<owner/name>" }`. When nothing is tagged, look at the
-   most recent sessions instead. Search archived sessions too when the active ones show nothing,
-   because a distilled session keeps its entries.
+   most recent sessions instead. When the active ones show nothing, search archived sessions too
+   (`session_search` with `archived: 1`), because a distilled session keeps its entries.
 2. Read entries of the most recent sessions with `entry_get` (CLI: `agent-blackboard get`),
    newest first, and stop once you have looked at enough to be confident. For a wide search, use
    `snapshot_export`, read the file, and remove it with `snapshot_cleanup` and its cleanup token
-   when you are done.
+   when you are done. A snapshot leaves out archived sessions; read those with `entry_get`.
 3. Match on the evidence: the check or test name, the command, and the first error line, not on
-   the entry's format.
+   the entry's format. A session can hold entries for several projects, so when entries carry
+   their own project tag, consider only those tagged for this one.
 4. When an entry matches, try its recorded cause or fix first, and say so.
 
 ## After

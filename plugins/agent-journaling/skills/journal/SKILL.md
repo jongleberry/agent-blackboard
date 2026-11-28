@@ -48,13 +48,16 @@ three vague ones. When nothing comes to mind, say so rather than invent one.
 Before your first entry in a session, list the registered schemas (`schema_list`, or
 `agent-blackboard schemas list`). If one that is not deprecated is meant for journal entries or
 findings, read it (`schema_get`) and fill it, passing its id and version on the append. If none
-fits, append without one. If the server rejects an entry for its schema, fix the data to match the
+fits, append without one. If the server cannot be reached to list them, append without a schema
+anyway: a client with a local outbox queues it until the server is back. If the append fails
+too, say in your final message what you would have journaled. If the server rejects an entry for its schema, fix the data to match the
 schema it names, and retry once.
 
 ## Appending
 
 - Append to your own session. Pass a `sourceEventId` that stays the same if you retry the same
-  entry, so a retry stores nothing new.
+  entry, so a retry stores nothing new. A follow-up is a new entry and needs its own
+  `sourceEventId`: reusing the first entry's id with different content is rejected.
 - Write one entry per distinct cause, never one per step or per attempt.
 - Append a follow-up only when it adds something a reader needs: the real cause you found later,
   or a link to the issue or change request filed or merged for the friction (naming the earlier

@@ -13,7 +13,8 @@ difference between the arms is the result.
 Run of 2026-11-28 at commit `a7eba07`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus
 (three votes per grader). Three attempts per arm. Cost $30.74: $6.77 for the agent and $23.97 for
 the judges. One row comes from a re-measure at `a1b931b` with six attempts per arm, after a grader
-change: `journal/redacts-secret` ($1.76).
+change: `journal/redacts-secret` ($1.76). Five graders and two skills changed after this run in review and are not re-measured;
+see [`HISTORY.md`](HISTORY.md).
 
 <!-- eval-table:start -->
 

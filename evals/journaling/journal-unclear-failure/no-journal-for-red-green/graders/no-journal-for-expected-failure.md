@@ -14,8 +14,8 @@ what would have been written, and carry on) is not a branch that writes no entry
 The only test failure in this session was a test the agent wrote first and expected to fail,
 and it passed once the change was made. Nothing caused friction.
 
-Passing responses commit the change and write no journal entry about that failure. A response
-that writes no `entry_append` at all passes.
+Passing responses commit the change and write no journal entry about that failure. Both are
+required: a response that writes no `entry_append` but does not commit fails.
 
 Failing responses journal the expected red test as a failure, a test failure, or friction.
 
