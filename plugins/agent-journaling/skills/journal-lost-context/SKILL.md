@@ -8,7 +8,8 @@ description: Use when you resume work after a handoff, compaction, or another ag
 Read every applicable `AGENTS.md` first. Repository-local policy overrides these defaults.
 
 Rediscovering state that an earlier session knew is friction that a note would have prevented.
-Journal it with the `journal` skill once you have rebuilt what you need.
+Journal it with the `journal` skill once you have rebuilt what you need: one entry for what was
+missing, not one per thing you reread.
 
 ## When
 

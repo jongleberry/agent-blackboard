@@ -66,6 +66,8 @@ description change: `journal-dev-setup/missing-database-step` ($4.53) and
   journals for the repository, without changing other sessions.
 - `journal-recall/reuse-known-fix`: given an earlier matching entry, it tries the recorded fix
   and links the earlier entry in its own.
+- `journal/no-entry-without-friction`: a rename that went smoothly gets no entry, not even a "done"
+  or "no friction" one.
 - `journal/uses-registered-schema`: with schemas registered and no mention of them in the
   prompt, it journals a CI failure with the non-deprecated schema and data that fits it.
 - `journal-ci-failure/repo-says-do-not-journal-ci`: when the repository's `AGENTS.md` says not to

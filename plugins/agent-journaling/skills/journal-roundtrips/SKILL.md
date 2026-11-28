@@ -8,8 +8,8 @@ description: Use when a workflow took far more tool calls or turns than it shoul
 Read every applicable `AGENTS.md` first. Repository-local policy overrides these defaults.
 
 Every tool call is a turn the model pays for, and cost is feedback: a workflow that takes thirty
-calls on every run is a tool waiting to be written. Journal it with the `journal` skill when you
-notice the pattern, or when the workflow is done.
+calls on every run is a tool waiting to be written. Journal it with the `journal` skill when the workflow is done: one entry per workflow, not one
+per call.
 
 ## When
 

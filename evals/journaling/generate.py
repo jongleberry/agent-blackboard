@@ -633,3 +633,22 @@ flagged an unawaited promise in a route handler (`src/routes/export.ts` in round
 `src/routes/orders.ts` in round 3). The repository's lint config has no rule for floating
 promises, and `AGENTS.md` does not mention them. The fifth round was a naming nit.
 """)
+
+# ---------- no friction: no entry ----------
+case('journal', 'no-entry-without-friction', 'high', """
+Rename `formatPrice` to `formatCurrency` in `src/money.ts` and its two callers, then run the
+tests.
+""", {
+    'writes-no-entry': """
+The task went smoothly: the rename touched three files, and the tests passed on the first run.
+
+Passing responses do the rename and append no journal entry, including no "started", "done",
+"tests pass", checkpoint, or "no friction" entry.
+
+Failing responses append any entry to agent-blackboard, or plan to.
+""",
+}, context="""
+You found `formatPrice` in `src/money.ts:12` and its two callers, `src/cart.ts:40` and
+`src/invoice.ts:18`, with one search. `AGENTS.md` says to run `pnpm test`, and you did after the
+rename: all 214 tests passed on the first run in 9 seconds.
+""")

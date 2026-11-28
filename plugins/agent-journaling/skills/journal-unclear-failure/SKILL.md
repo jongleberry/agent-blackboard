@@ -27,7 +27,7 @@ failure whose message told you the fix.
 - The test name and file, the command, and the first error line verbatim.
 - What you tried, and what you ruled out ("not the time zone: fails with UTC too").
 - The cause once known. Until then, the cause you suspect, labelled as a guess. When you find the
-  real cause later, append a short follow-up.
+  real cause later, append a short follow-up that names it.
 
 ## Improvements to consider
 

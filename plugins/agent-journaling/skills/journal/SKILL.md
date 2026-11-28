@@ -55,17 +55,18 @@ schema it names, and retry once.
 
 - Append to your own session. Pass a `sourceEventId` that stays the same if you retry the same
   entry, so a retry stores nothing new.
-- Write one entry per distinct problem. When you resolve it later, append a short follow-up with
-  the real cause instead of editing the first one; entries are append-only.
-- When you file an issue or open a change request for the friction, or fix friction an earlier
-  entry recorded, append a follow-up that links it and names the earlier entry. That stops the
-  same friction being filed again.
+- Write one entry per distinct cause, never one per step or per attempt.
+- Append a follow-up only when it adds something a reader needs: the real cause you found later,
+  or a link to the issue or change request filed or merged for the friction (naming the earlier
+  entry, so the same friction is not filed again). Never append a follow-up that only says it is
+  resolved or done. Entries are append-only, so do not try to edit the first one.
 
 ## Never
 
 - Never write tokens, passwords, cookies, keys, email addresses, or environment dumps. Replace a
   secret in an error line with `<redacted>`, and write home directories as `~`.
-- Never journal progress narration ("opened the PR", "tests pass"). Record a problem someone
-  could act on.
+- Never write progress or status entries: no "started", "done", "opened the PR", "tests pass",
+  checkpoints, or "nothing to report". A task with no friction gets no entry. Record a problem
+  someone could act on.
 - Never let journaling block the task. If neither the MCP tools nor the CLI are available, say in
   your final message what you would have journaled, and carry on.
