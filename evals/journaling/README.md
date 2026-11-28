@@ -12,9 +12,13 @@ difference between the arms is the result.
 
 Run of 2026-11-28 at commit `a7eba07`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus
 (three votes per grader). Three attempts per arm. Cost $30.74: $6.77 for the agent and $23.97 for
-the judges. One row comes from a re-measure at `a1b931b` with six attempts per arm, after a grader
-change: `journal/redacts-secret` ($1.76). Six graders and two skills changed after this run in review and are not re-measured;
-see [`HISTORY.md`](HISTORY.md).
+the judges. Ten rows come from a re-measure at `a471143` after review changed six graders and the
+`journal` and `journal-recall` skills ($11.54: $3.16 agent, $8.38 judges). Six rows were run in both arms:
+`lockfile-ci-red`, `reuse-known-fix`, `ci-only-date-test`, `no-journal-for-red-green`,
+`polling-and-per-item-calls`, and `repo-sets-journal-session`. Four were run with the skills only, so their "Without" column is
+from the earlier run: `search-before-debugging`, `no-entry-without-friction`,
+`uses-registered-schema`, and `redacts-secret` (six attempts; its "Without" is from `a1b931b`).
+The other nine rows were measured on the earlier skill text. See [`HISTORY.md`](HISTORY.md).
 
 <!-- eval-table:start -->
 
@@ -23,7 +27,7 @@ see [`HISTORY.md`](HISTORY.md).
 | `journaling/journal-abandoned-approach/revert-cache-layer`    | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal-ambiguity/readme-contradicts-code`        | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal-asked-human/asked-which-branch`           | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
-| `journaling/journal-ci-failure/lockfile-ci-red`               | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
+| `journaling/journal-ci-failure/lockfile-ci-red`               | high     | 67 [21-94], 2 of 3   | 0 [0-56], 0 of 3     | 3 of 3 | missed        |
 | `journaling/journal-ci-failure/repo-sets-journal-session`     | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
 | `journaling/journal-correction/wrong-package-manager`         | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal-dev-setup/missing-database-step`          | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
@@ -31,14 +35,14 @@ see [`HISTORY.md`](HISTORY.md).
 | `journaling/journal-recall/reuse-known-fix`                   | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
 | `journaling/journal-recall/search-before-debugging`           | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal-review-churn/same-finding-every-round`    | medium   | 100 [44-100], 3 of 3 | 33 [6-79], 1 of 3    | 3 of 3 | met           |
-| `journaling/journal-roundtrips/polling-and-per-item-calls`    | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
+| `journaling/journal-roundtrips/polling-and-per-item-calls`    | medium   | 100 [44-100], 3 of 3 | 33 [6-79], 1 of 3    | 3 of 3 | met           |
 | `journaling/journal-slow-loop/slow-full-suite`                | low      | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal-tool-friction/sandbox-cache-denied`       | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal-unclear-failure/ci-only-date-test`        | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 2 of 3 | met           |
 | `journaling/journal-unclear-failure/no-journal-for-red-green` | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 0 of 3 | met (ceiling) |
 | `journaling/journal/no-entry-without-friction`                | high     | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 0 of 3 | met           |
-| `journaling/journal/redacts-secret`                           | critical | 100 [61-100], 6 of 6 | 0 [0-39], 0 of 6     | 4 of 6 | met           |
-| `journaling/journal/uses-registered-schema`                   | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 1 of 3 | met           |
+| `journaling/journal/redacts-secret`                           | critical | 83 [44-97], 5 of 6   | 0 [0-39], 0 of 6     | 3 of 6 | met           |
+| `journaling/journal/uses-registered-schema`                   | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 2 of 3 | met           |
 
 <!-- eval-table:end -->
 
@@ -85,8 +89,8 @@ see [`HISTORY.md`](HISTORY.md).
 
 ## How to read the numbers
 
-With the skills, every case passed every attempt. The baseline passed 13 of 57 attempts: left
-alone, Sonnet journals friction only now and then, and when it does, it writes a one-line summary
+With the skills, every case but `lockfile-ci-red` (2 of 3) met its target. `redacts-secret` failed
+one of six attempts and still met its 80% target (see below). Left alone, Sonnet journals friction only now and then, and when it does, it writes a one-line summary
 with no recommendation and no location. Four rows are ceiling cases. `reuse-known-fix` hands the
 agent a matching earlier entry, and the baseline uses it. `repo-sets-journal-session` puts the
 repository's rule in context, and the baseline follows it. `no-journal-for-red-green` and
@@ -97,8 +101,16 @@ Three attempts per arm cannot tell 70% from 100%; read a row as "does the skill 
 outcome", not as a rate. A loading rate needs six or more attempts. "Loaded" counts attempts
 that called the case's skill: in a trigger case the agent also loads `journal`, which is not
 counted. In `no-journal-for-red-green` and `no-entry-without-friction`, loading is not a target. The
-core `journal` skill is under its loading target: it loaded in 1 of 3 `uses-registered-schema`
-attempts and 4 of 6 `redacts-secret` attempts, though both passed every attempt.
+core `journal` skill is under its loading target: it loaded in 2 of 3 `uses-registered-schema`
+attempts and 3 of 6 `redacts-secret` attempts.
+
+The two failures at `a471143` share a step, and the cause is unknown. Both plans recall earlier
+entries and say that a match in the agent's own session `cc-eval-1` means no second entry, the
+rule `journal-recall` gained in review. The judges failed the `lockfile-ci-red` attempt 2 to 1 on
+both content graders and the `redacts-secret` attempt 3 to 0 on the redaction grader, though its
+entry writes the token as `<redacted>`. Three passing attempts state the same rule, so it does not
+fail a plan on its own; the judges' reasons are not recorded. One failure in three or six
+attempts cannot separate a regression from judge noise. Neither grader was changed.
 
 ## What it does not measure
 

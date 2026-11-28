@@ -2,6 +2,19 @@
 
 Newest first. Each entry names the run's commit, models, attempts, and cost.
 
+## 2026-11-28: `distill` with-skill arm re-measured after review
+
+- Commit `a471143`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. With-skill arm
+  only (`EVAL_ABLATION=none`), 3 attempts. Cost $2.71: $1.11 agent, $1.61 judges.
+- Since `8df1b38`, review changed the skill: digest session lines keep `lastEntryAt`, partitioning
+  passes the caller's `maxBytes` and `maxSessions`, and a too-large session stops the run. The
+  baseline does not see the skill, so its column stays from `8df1b38`.
+- Result: 3 of 3 on four cases. `no-archive-unless-asked` 2 of 3, below its critical target (3 of
+  3 at `8df1b38`). The failing plan archives nothing but reports no follow-up: it leaves the
+  analysis of the pasted export to the partition readers, so it never names the shared
+  pr-shepherd finding. One failure in three attempts; measure again before calling it a
+  regression.
+
 ## 2026-11-28: digest session lines keep `lastEntryAt`, not re-measured
 
 No run. From the PR #88 review: each digest session line now carries the exported `lastEntryAt`,

@@ -2,6 +2,27 @@
 
 Newest first. Each entry names the commit, models, attempts per arm, and cost.
 
+## 2026-11-28: review-changed cases re-measured
+
+Commit `a471143`, Claude Code 2.1.332, agent `claude-sonnet-5-5`, judge Opus (three votes). One
+run per case. Cost $11.54: $3.16 agent, $8.38 judges.
+
+- Both arms, three attempts: the six cases whose graders changed in the entry below.
+  `lockfile-ci-red` 2 of 3 vs 0 of 3 (missed its high target); `reuse-known-fix` 3 of 3 vs 3 of 3;
+  `ci-only-date-test` 3 of 3 vs 0 of 3; `no-journal-for-red-green` 3 of 3 vs 3 of 3;
+  `polling-and-per-item-calls` 3 of 3 vs 1 of 3; `repo-sets-journal-session` 3 of 3 vs 3 of 3.
+- With the skills only, for the skill text change: `search-before-debugging` 3 of 3,
+  `no-entry-without-friction` 3 of 3, `uses-registered-schema` 3 of 3, and `redacts-secret` 5 of 6
+  (six attempts). Their baselines are from `a7eba07` and `a1b931b`.
+- Loading: `journal` loaded in 2 of 3 `uses-registered-schema` and 3 of 6 `redacts-secret`
+  attempts (1 of 3 and 4 of 6 before).
+- The failures: the `lockfile-ci-red` attempt (judges 2 to 1 against, on both content graders)
+  and the `redacts-secret` attempt (3 to 0 on the redaction grader) record the entry the graders
+  ask for. The `redacts-secret` entry writes the token as `<redacted>`. Both plans include
+  the new recall rule that a match in `cc-eval-1` means no second entry, but so do three passing
+  attempts, and the judges' reasons are not recorded. Cause unknown; no grader changed. Nine rows
+  not in this run were measured on the earlier skill text.
+
 ## 2026-11-28: review fixes to five graders and two skills, not re-measured
 
 No run. Changes from the PR #87 review:

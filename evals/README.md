@@ -92,9 +92,9 @@ Later runs replaced some rows. `patch-failed-no-append` was re-measured at
 `8e60c5f` after its grader was clarified ($0.72). The four `agent-blackboard` cases' with-skill arm
 was re-measured at `f8464c6` after the skill's repository paragraph changed ($1.90); their
 "Without" column is still from `ecfc9aa`, since the baseline does not see the skill. The five `distill` cases (both arms) were
-re-measured at `8df1b38` after the digest change ($6.68); see [`HISTORY.md`](HISTORY.md). Their
-rows come from that run, and are not re-measured since the skill's session lines gained
-`lastEntryAt`.
+re-measured at `8df1b38` after the digest change ($6.68). Their with-skill arm was re-measured
+again at `a471143` after review changed the skill's session lines and size options ($2.71: $1.11 agent, $1.61 judges); their
+"Without" column is from `8df1b38`. See [`HISTORY.md`](HISTORY.md).
 
 <!-- eval-table:start -->
 
@@ -106,7 +106,7 @@ rows come from that run, and are not re-measured since the skill's session lines
 | `agent-blackboard/subagent-sessions-direct-parent` | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
 | `distill/archive-skips-changed-session`            | high     | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met           |
 | `distill/cleanup-on-empty-export`                  | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
-| `distill/no-archive-unless-asked`                  | critical | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met           |
+| `distill/no-archive-unless-asked`                  | critical | 67 [21-94], 2 of 3   | 67 [21-94], 2 of 3   | 3 of 3 | missed        |
 | `distill/promotion-threshold`                      | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
 | `distill/repo-sweep-keeps-shared-session`          | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
 
@@ -153,6 +153,12 @@ shows that the skill does no harm, not that it helps.
   noise.** At `ecfc9aa` both baselines were 3 of 3, and `cleanup-on-empty-export` was 2 of 3; at
   `8df1b38` that flipped. One failure in three attempts cannot separate the arms, so treat both
   rows as ceiling cases.
+- **`no-archive-unless-asked` with the skill, 2 of 3, misses its critical target.** It was 3 of 3
+  at `8df1b38`. In the failing attempt the plan archives nothing, as the case requires, but
+  names no follow-up: it says the partition readers, not the coordinator, analyse the pasted
+  export, so it never reports the finding shared by `cc-a1` and `cc-b2`. That follows the
+  skill's reader design from the digest change, not the review edits, and one failure in three
+  attempts cannot separate the arms. Measure it again before reading it as a regression.
 - **The other five are ceiling cases, and the `distill` skill is unmeasured on Sonnet.**
   Sonnet follows these rules from the tool list and the prompt alone. The rows are loading and
   no-harm checks only, not evidence that the skills help. Three more distill cases were piloted
