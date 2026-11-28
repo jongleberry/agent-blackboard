@@ -13,7 +13,8 @@ No run. Changes from the PR #87 review:
   requires the commit as well as no entry. `polling-and-per-item-calls` accepts one entry per
   workflow. `repo-sets-journal-session` fails a plan that also records the CI failure in the
   agent's own session.
-- Skills: `journal-recall` journals a repeat only when the problem happened in this session, searches archived sessions with `session_search` (snapshots omit them)
+- Skills: `journal-recall` journals a repeat only when the problem happened in this session and
+  is not already recorded in it, searches archived sessions with `session_search` (snapshots omit them)
   and, when entries carry their own project tag, matches only those for this project. `journal`
   gives a follow-up its own `sourceEventId`, and appends without a schema when the schema list
   cannot be reached, and says in the final message what was not recorded when a queued entry
