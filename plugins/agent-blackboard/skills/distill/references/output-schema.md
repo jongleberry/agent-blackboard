@@ -41,12 +41,14 @@ Return one JSON object to the caller:
 
 ## Parallel partition inspection prompt
 
-When a snapshot is split into multiple partition files, give each read-only subagent one
-non-overlapping partition path:
+`snapshot_partition` is called with `digest: true`, so each `digest-<n>.jsonl` file is already
+filtered by `since` and `repository`. Give each read-only subagent one non-overlapping partition
+path, running on a small, inexpensive model (such as Haiku):
 
 ```text
-Read only this local snapshot partition JSONL file: <partition-path>.
-Apply cursor filter since=<iso-or-none> and repository filter repo=<owner/name-or-none>.
+Read only this local file: <partition-path>. It is a pre-filtered digest: a header line, one JSON
+line per entry ({ sessionId, parentSessionId, createdAt, repositories, schemaId?, data }), and a
+summary line. Every entry in it is in scope; do not filter by date or repository.
 Return one JSON array of candidate observations:
 [{ "sessionId", "createdAt", "rootCause", "summary", "evidence", "severity", "repositories" }].
 Use null for any missing field; never invent values.

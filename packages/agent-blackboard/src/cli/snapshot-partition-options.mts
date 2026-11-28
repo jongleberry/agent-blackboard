@@ -1,5 +1,20 @@
 import { CliError } from './errors.mjs'
 
+export const PARTITION_FLAGS = [
+  'path',
+  'cleanup-token',
+  'max-sessions',
+  'max-bytes',
+  'since',
+  'repository',
+  'digest',
+  'checksum',
+  'sessions',
+  'entries',
+  'records',
+  'bytes',
+]
+
 type Flags = Record<string, string | boolean>
 type OptionalString = (flags: Flags, key: string) => string | undefined
 
@@ -10,6 +25,21 @@ function nonNegativeInteger(raw: string | undefined, key: string): number | unde
     throw new CliError(`snapshot partition --${key} must be a non-negative integer.`)
   }
   return value
+}
+
+export function partitionFilters(
+  flags: Flags,
+  optionalString: OptionalString,
+): { since?: string; repository?: string; digest?: true } {
+  const since = optionalString(flags, 'since')
+  const repository = optionalString(flags, 'repository')
+  if (flags.digest !== undefined && flags.digest !== true)
+    throw new CliError('snapshot partition --digest does not accept a value.')
+  return {
+    ...(since === undefined ? {} : { since }),
+    ...(repository === undefined ? {} : { repository }),
+    ...(flags.digest === true ? { digest: true as const } : {}),
+  }
 }
 
 export function partitionCounts(

@@ -1,4 +1,4 @@
-import { access, mkdtemp, rm } from 'node:fs/promises'
+import { access, mkdtemp, readFile, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { expect, it } from 'vitest'
@@ -253,4 +253,57 @@ it('validates snapshot_partition and snapshot_cleanup arguments', async () => {
   await expect(dispatchTool('snapshot_cleanup', { cleanupToken: 'tok' }, config)).rejects.toThrow(
     Error,
   )
+})
+
+it('partitions a digest through snapshot_partition and validates the new arguments', async () => {
+  const text = await readFile(
+    new URL('../__tests__/fixtures/digest-snapshot.jsonl', import.meta.url),
+    'utf8',
+  )
+  const fixture = await startHttpFixture((_request, response) =>
+    sendNdjson(
+      response,
+      text
+        .trim()
+        .split('\n')
+        .map((line) => JSON.parse(line)),
+    ),
+  )
+  const config = { baseUrl: fixture.baseUrl, token: 't' }
+  try {
+    const exported = (await dispatchTool('snapshot_export', {}, config)) as SnapshotExportResult
+    const partitioned = (await dispatchTool(
+      'snapshot_partition',
+      {
+        path: exported.path,
+        cleanupToken: exported.cleanupToken,
+        since: '2026-02-01T00:00:00.000Z',
+        repository: 'jongleberry/alpha',
+        digest: true,
+      },
+      config,
+    )) as SnapshotPartitionResult
+    expect(partitioned.partitions[0]!.path).toContain('digest-1.jsonl')
+    expect(partitioned.partitions[0]!.counts.entries).toBe(3)
+    await dispatchTool(
+      'snapshot_cleanup',
+      {
+        path: exported.path,
+        directory: partitioned.directory,
+        cleanupToken: exported.cleanupToken,
+      },
+      config,
+    )
+    for (const bad of [{ digest: 'yes' }, { since: 1 }, { repository: 2 }]) {
+      expect(() =>
+        dispatchTool(
+          'snapshot_partition',
+          { path: '/tmp/example.jsonl', cleanupToken: 'tok', ...bad },
+          config,
+        ),
+      ).toThrow(Error)
+    }
+  } finally {
+    await fixture.close()
+  }
 })

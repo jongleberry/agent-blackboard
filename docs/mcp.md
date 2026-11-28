@@ -44,9 +44,23 @@ session-preserving read-only partition files:
 }
 ```
 
-`path` and `cleanupToken` are required; `maxSessions`, `maxBytes`, `checksum`, and `counts` are
-optional. Enforces the same generated-path and ownership checks as `agent-blackboard snapshot partition`,
+`path` and `cleanupToken` are required; `maxSessions`, `maxBytes`, `checksum`, `counts`, `since`,
+`repository`, and `digest` are optional. Enforces the same generated-path and ownership checks as `agent-blackboard snapshot partition`,
 returning `{ "directory", "partitions", "cleanupToken" }`.
+
+Opt-in filters run client-side, so they work against any server and change nothing in the
+`GET /snapshot` query: `since` (ISO-8601) keeps sessions whose `lastEntryAt ?? createdAt` is
+strictly after it (equal is dropped); `repository` (`owner/name`) keeps entries tagged through
+`data.repositories` (array) or `data.repository` (string), case-insensitively. An entry counts as
+tagged when the entry or its session carries the tag; an untagged entry in an untagged session is
+dropped, since tags are never inferred. Sessions left with no entries are dropped. `digest: true`
+writes compact `digest-<n>.jsonl` files instead of raw records: a `{"type":"digest"}` header (format
+and applied filters), one line per entry with `sessionId`, `parentSessionId`, `createdAt`,
+`repositories` (merged entry and session tags, or null), `schemaId` when present, and the entry
+`data`, then a `{"type":"digest-summary"}` line with the partition's session and entry counts.
+Digest files live in the same owned directory, so cleanup removes them. When every entry is
+filtered out, no partition files are written. With none of the three options set, output is
+unchanged.
 
 ## `snapshot_cleanup`
 

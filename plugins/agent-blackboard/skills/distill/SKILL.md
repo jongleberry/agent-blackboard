@@ -1,6 +1,6 @@
 ---
 name: distill
-description: Use when distilling accumulated agent-blackboard sessions into concrete follow-ups, sweeping finished sessions after a time window or repository filter, or turning journal snapshots into evidence-backed action items. Exports and partitions snapshots, groups entries by root cause, archives only when asked, and always cleans up snapshot files.
+description: Use when distilling accumulated agent-blackboard sessions into concrete follow-ups, sweeping finished sessions after a time window or repository filter, or turning journal snapshots into evidence-backed action items. Exports, filters and digests snapshots, has small models read the partitions, groups entries by root cause, archives only when asked, and cleans up.
 ---
 
 # Distill
@@ -16,13 +16,15 @@ the caller's job.
 Collect or confirm these parameters before starting:
 
 - **Selection window**: an optional `inactiveForHours` threshold (passed to `snapshot_export`)
-  and/or a `since` ISO-8601 cursor (applied to each session's `lastEntryAt ?? createdAt`).
+  and/or a `since` ISO-8601 cursor (passed to `snapshot_partition`, which applies it to each
+  session's `lastEntryAt ?? createdAt`).
 - **Data filters**: optional repository filter (`dataArrayContains: { "repositories": "owner/name" }`
-  or `data: { "repository": "owner/name" }`), plus any `agent`, `version`, or `parentSessionId`
-  filter.
+  or `data: { "repository": "owner/name" }` on export, and `repository` on `snapshot_partition`),
+  plus any `agent`, `version`, or `parentSessionId` filter on export.
 - **Archival flag**: `archive` (`false` by default). Never archive sessions unless the caller
   explicitly asks.
-- **Partition limits**: optional `maxSessions` (default `25`) and `maxBytes` (default `1048576`).
+- **Partition limits**: optional `maxSessions` (default `25`) and `maxBytes` (this skill defaults to
+  `262144`, small enough for a small model's context).
 
 ## Procedure
 
@@ -34,31 +36,35 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
    filters (`inactiveForHours`, `data`, `dataArrayContains`, `agent`, `version`, `parentSessionId`).
    Never pass an explicit `path` if you intend to partition or clean up through MCP.
 
-2. **Partition large exports.**
-   When `counts.sessions > maxSessions` or `counts.bytes > maxBytes` — or when splitting read-only
-   inspection across subagents — call `snapshot_partition` with:
+2. **Partition into digests.**
+   Always call `snapshot_partition`, even for a small export, so readers get a pre-filtered digest
+   instead of raw records:
 
    ```json
    {
      "path": "<export.path>",
      "cleanupToken": "<export.cleanupToken>",
-     "maxSessions": 25,
-     "maxBytes": 1048576,
+     "maxBytes": 262144,
+     "since": "<iso-or-omit>",
+     "repository": "<owner/name-or-omit>",
+     "digest": true,
      "checksum": "<export.checksum.value>",
      "counts": "<export.counts>"
    }
    ```
 
-   Record `directory` from the response so cleanup removes both the snapshot and the partition
-   directory.
+   The tool applies `since` and `repository` itself and writes one `digest-<n>.jsonl` file per
+   partition: entry content plus `sessionId`, `parentSessionId`, `createdAt`, and `repositories`.
+   Untagged entries are dropped for a repository sweep (tags are never inferred), and an empty
+   `partitions` list means nothing matched. Record `directory` from the response so cleanup removes
+   both the snapshot and the partition directory.
 
-3. **Filter and group entries by root cause.**
-   Read each partition file (or the single snapshot file when unpartitioned) from local disk.
-   - If a `since` cursor was given, keep only sessions whose `lastEntryAt ?? createdAt` is strictly
-     after `since`.
-   - For a repository-scoped sweep, include only entries tagged for that repository (when entries
-     carry `data.repositories` or `data.repository`). Do not infer repository tags on untagged
-     entries.
+3. **Read partitions with small models, then group by root cause.**
+   Dispatch one subagent per partition file, using a small, inexpensive model (such as Haiku) with
+   the prompt in the [output schema reference](references/output-schema.md). Do not read or filter
+   partitions in the coordinating model. Then, as the coordinator:
+   - Merge candidate observations across partitions. Entries may carry a short friction name
+     (e.g. `ci:lockfile-drift`); when present, group by it first.
    - Cluster entries across root and child sessions by shared root cause, not by session or
      surface symptom.
    - Promote a group to a follow-up when it recurs in at least **2 distinct sessions**, or when a
@@ -102,6 +108,6 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
 When MCP is unavailable, run the identical sequence through the published CLI:
 
 - `npx -y agent-blackboard@0.8.0 snapshot export [filters...]`
-- `npx -y agent-blackboard@0.8.0 snapshot partition --path <path> --cleanup-token <token>`
+- `npx -y agent-blackboard@0.8.0 snapshot partition --path <path> --cleanup-token <token> --max-bytes 262144 --digest [--since <iso>] [--repository <owner/name>]`
 - `npx -y agent-blackboard@0.8.0 sessions get <id>` and `npx -y agent-blackboard@0.8.0 sessions archive <id>` (only when explicitly asked and `lastEntryAt` still matches the export)
 - `npx -y agent-blackboard@0.8.0 snapshot cleanup --path <path> [--directory <dir>] --cleanup-token <token>`

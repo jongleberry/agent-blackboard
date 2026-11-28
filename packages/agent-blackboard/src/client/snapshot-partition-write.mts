@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto'
 import { constants } from 'node:fs'
 import { lstat, open, rename } from 'node:fs/promises'
 import type { FileHandle } from 'node:fs/promises'
-import { basename, dirname, isAbsolute, join, resolve } from 'node:path'
+import { dirname, join } from 'node:path'
 import {
   countsFor,
   manifestFor,
@@ -11,7 +11,8 @@ import {
 } from './snapshot-partition-format.mjs'
 import { readLines, writeAll } from './snapshot-partition-io.mjs'
 import { assertDirectoryIdentity, captureDirectoryIdentity } from './snapshot-artifact-removal.mjs'
-import { assertExactFile, copyBlock } from './snapshot-partition-copy.mjs'
+import { formatFor, type PartitionFormat } from './snapshot-digest.mjs'
+import { assertExactFile, assertStagedBlockPath, copyBlock } from './snapshot-partition-copy.mjs'
 import type { SnapshotManifest, SnapshotPartition } from './snapshot-types.mjs'
 
 type PartitionFileStats = {
@@ -35,17 +36,6 @@ export function assertPartitionFile(
     throw new Error(message)
 }
 
-const STAGED_BLOCK_NAME = /^session-[1-9][0-9]*\.jsonl$/
-
-function assertStagedBlockPath(block: SnapshotBlock, index: string): void {
-  if (
-    !isAbsolute(block.path) ||
-    dirname(resolve(block.path)) !== dirname(resolve(index)) ||
-    !STAGED_BLOCK_NAME.test(basename(block.path))
-  )
-    throw new Error('staged snapshot block path is invalid')
-}
-
 /** Replays private staged groups into bounded, immutable partition files. */
 export async function writePartitions(
   index: string,
@@ -54,11 +44,18 @@ export async function writePartitions(
   directory: string,
   maxSessions: number,
   maxBytes: number,
+  format: PartitionFormat = formatFor(undefined),
 ): Promise<SnapshotPartition[]> {
   const partitions: SnapshotPartition[] = []
   const stageDirectory = dirname(index)
   const stageIdentity = await captureDirectoryIdentity(stageDirectory, 'staging directory')
   const outputIdentity = await captureDirectoryIdentity(directory, 'output directory')
+  const terminalFor = (block: Pick<SnapshotBlock, 'sessions' | 'entries'>): string =>
+    format.trailer(
+      block,
+      snapshotLine({ type: 'manifest', manifest: manifestFor(manifest, block) }),
+    )
+  const headerBytes = Buffer.from(format.header)
   const assertStage = () =>
     assertDirectoryIdentity(stageDirectory, stageIdentity, 'staging directory')
   const assertOutput = () => assertDirectoryIdentity(directory, outputIdentity, 'output directory')
@@ -112,13 +109,18 @@ export async function writePartitions(
       temporary,
       hash: createHash('sha256'),
     }
+    if (headerBytes.byteLength > 0) {
+      await writeAll(file, headerBytes)
+      active.hash.update(headerBytes)
+      active.block.bytes = headerBytes.byteLength
+    }
     await assertOutput()
     return active
   }
   const finish = async (): Promise<void> => {
     if (!active) return
     const partitionManifest = manifestFor(manifest, active.block)
-    const terminal = Buffer.from(snapshotLine({ type: 'manifest', manifest: partitionManifest }))
+    const terminal = Buffer.from(terminalFor(active.block))
     await assertOutput()
     await writeAll(active.file, terminal)
     active.hash.update(terminal)
@@ -129,7 +131,7 @@ export async function writePartitions(
     await active.file.close()
     const temporary = await lstat(active.temporary, { bigint: true })
     assertPartitionFile(temporary, temporaryIdentity, 'staged partition changed before publication')
-    const path = join(directory, `partition-${partitions.length + 1}.jsonl`)
+    const path = join(directory, `${format.prefix}-${partitions.length + 1}.jsonl`)
     await assertOutput()
     await rename(active.temporary, path)
     const published = await lstat(path, { bigint: true })
@@ -161,17 +163,13 @@ export async function writePartitions(
         sessions: (active?.block.sessions ?? 0) + block.sessions,
         entries: (active?.block.entries ?? 0) + block.entries,
       }
-      let terminalBytes = Buffer.byteLength(
-        snapshotLine({ type: 'manifest', manifest: manifestFor(manifest, candidate) }),
-      )
+      let terminalBytes = Buffer.byteLength(terminalFor(candidate))
       if (active && active.block.bytes + block.bytes + terminalBytes > maxBytes) {
         await finish()
         candidate = { ...block }
-        terminalBytes = Buffer.byteLength(
-          snapshotLine({ type: 'manifest', manifest: manifestFor(manifest, candidate) }),
-        )
+        terminalBytes = Buffer.byteLength(terminalFor(candidate))
       }
-      if (block.bytes + terminalBytes > maxBytes)
+      if (headerBytes.byteLength + block.bytes + terminalBytes > maxBytes)
         throw new Error(`snapshot session ${block.sessionId} is too large for one partition`)
       const target = active ?? (await start())
       target.block.sessions += block.sessions

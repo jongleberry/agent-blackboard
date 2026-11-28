@@ -12,6 +12,8 @@ import {
 } from './snapshot-partition-format.mjs'
 import { readLines, writeAll } from './snapshot-partition-io.mjs'
 import { assertDirectoryIdentity, captureDirectoryIdentity } from './snapshot-artifact-removal.mjs'
+import type { SnapshotFilter } from './snapshot-digest.mjs'
+import { stageFilteredSession, type PendingSession } from './snapshot-digest-stage.mjs'
 import type { SnapshotManifest } from './snapshot-types.mjs'
 
 export interface StagedSnapshot {
@@ -26,6 +28,7 @@ export interface StagedSnapshot {
 export async function stageSnapshot(
   source: FileHandle,
   directory: string,
+  filter?: SnapshotFilter,
 ): Promise<StagedSnapshot> {
   const directoryIdentity = await captureDirectoryIdentity(directory, 'snapshot staging directory')
   const index = join(directory, 'index.jsonl')
@@ -36,9 +39,16 @@ export async function stageSnapshot(
   const state: SnapshotState = { sessions: 0, entries: 0, records: 0 }
   let current: (SnapshotBlock & { file: FileHandle }) | undefined
   let manifest: SnapshotManifest | undefined
+  let pending: PendingSession | undefined
   let ordinal = 0
   let bytes = 0
   const finish = async (): Promise<void> => {
+    if (pending) {
+      const block = await stageFilteredSession(directory, directoryIdentity, pending, filter!)
+      pending = undefined
+      if (block) await writeAll(indexFile, Buffer.from(snapshotLine(block)))
+      return
+    }
     if (!current) return
     await assertDirectoryIdentity(directory, directoryIdentity, 'snapshot staging directory')
     await current.file.sync()
@@ -65,6 +75,11 @@ export async function stageSnapshot(
       if (record.type === 'session') {
         await finish()
         ordinal += 1
+        if (filter) {
+          pending = { session: record.session, entries: [], ordinal }
+          consumeSnapshotRecord(record, state)
+          continue
+        }
         const path = join(directory, `session-${ordinal}.jsonl`)
         await assertDirectoryIdentity(directory, directoryIdentity, 'snapshot staging directory')
         const file = await open(path, 'wx', 0o600)
@@ -79,6 +94,10 @@ export async function stageSnapshot(
           entries: 0,
           file,
         }
+      } else if (pending) {
+        consumeSnapshotRecord(record, state)
+        pending.entries.push(record.entry)
+        continue
       } else if (!current) throw new Error('snapshot entries must follow their session')
       consumeSnapshotRecord(record, state)
       if (record.type === 'entry') current!.entries += 1

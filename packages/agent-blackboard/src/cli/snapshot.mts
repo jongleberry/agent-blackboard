@@ -9,19 +9,12 @@ import { CliError } from './errors.mjs'
 import { parseDataArrayContains } from './data-array-contains.mjs'
 import { writeLine } from './output.mjs'
 import { createRevisionNotifier } from './revision-notice.mjs'
-import { partitionCounts } from './snapshot-partition-options.mjs'
+import {
+  PARTITION_FLAGS,
+  partitionCounts,
+  partitionFilters,
+} from './snapshot-partition-options.mjs'
 
-const PARTITION_FLAGS = [
-  'path',
-  'cleanup-token',
-  'max-sessions',
-  'max-bytes',
-  'checksum',
-  'sessions',
-  'entries',
-  'records',
-  'bytes',
-]
 function optionalString(
   flags: Record<string, string | boolean>,
   key: string,
@@ -138,6 +131,7 @@ export async function runSnapshot(argv: string[], ctx: CliContext): Promise<void
     const maxSessions = positiveInteger(flags, 'max-sessions')
     const maxBytes = positiveInteger(flags, 'max-bytes')
     const checksum = optionalString(flags, 'checksum')
+    const filters = partitionFilters(flags, optionalString)
     const counts = partitionCounts(flags, optionalString)
     if (checksum !== undefined && !/^[a-f0-9]{64}$/.test(checksum)) {
       throw new CliError('snapshot partition --checksum must be a SHA-256 hex digest.')
@@ -150,6 +144,7 @@ export async function runSnapshot(argv: string[], ctx: CliContext): Promise<void
       ...(maxBytes === undefined ? {} : { maxBytes }),
       ...(checksum === undefined ? {} : { checksum: { algorithm: 'sha256', value: checksum } }),
       ...(counts === undefined ? {} : { counts }),
+      ...filters,
     })
     writeLine(ctx.stdout, JSON.stringify(result))
     return

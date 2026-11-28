@@ -80,6 +80,9 @@ agent-blackboard snapshot export --agent codex --version 1.0.0 \
   --data '{"repository":"example/tooling"}'
 agent-blackboard snapshot partition --path /tmp/agent-blackboard-snapshot-<uuid>.jsonl \
   --cleanup-token <cleanup-token>
+agent-blackboard snapshot partition --path /tmp/agent-blackboard-snapshot-<uuid>.jsonl \
+  --cleanup-token <cleanup-token> --max-bytes 262144 --since 2026-01-01T00:00:00Z \
+  --repository owner/repo --digest
 agent-blackboard snapshot cleanup --path /tmp/agent-blackboard-snapshot-<uuid>.jsonl \
   --directory /tmp/agent-blackboard-partitions-<suffix> --cleanup-token <cleanup-token>
 ```
@@ -101,6 +104,13 @@ It preserves each contiguous session and its ordered entries, defaults to 25 ses
 read-only partition, and rejects an oversize session instead of splitting it. `snapshot cleanup`
 requires the same cleanup token and accepts either generated path, or both, attempting all requested
 cleanup safely. The token is printed in the compact JSON result from `snapshot export`.
+
+`snapshot partition` also accepts `--since <iso>`, `--repository <owner/name>`, and `--digest`.
+`--since` keeps sessions whose `lastEntryAt ?? createdAt` is strictly after the cursor;
+`--repository` keeps entries tagged for it on the entry or its session (`data.repositories` or
+`data.repository`, case-insensitive; untagged entries are dropped); `--digest` writes compact
+`digest-<n>.jsonl` files with entry content and citation keys only. See the
+[MCP reference](mcp.md#snapshot_partition) for the exact format.
 
 ## Schemas
 

@@ -2,6 +2,7 @@ import { createHash } from 'node:crypto'
 import { constants } from 'node:fs'
 import { open } from 'node:fs/promises'
 import type { FileHandle } from 'node:fs/promises'
+import { basename, dirname, isAbsolute, resolve } from 'node:path'
 import type { SnapshotBlock } from './snapshot-partition-format.mjs'
 import { writeAll } from './snapshot-partition-io.mjs'
 
@@ -28,6 +29,17 @@ export function assertExactFile(
     stats.size !== expected.size
   )
     throw new Error(message)
+}
+
+const STAGED_BLOCK_NAME = /^session-[1-9][0-9]*\.jsonl$/
+
+export function assertStagedBlockPath(block: SnapshotBlock, index: string): void {
+  if (
+    !isAbsolute(block.path) ||
+    dirname(resolve(block.path)) !== dirname(resolve(index)) ||
+    !STAGED_BLOCK_NAME.test(basename(block.path))
+  )
+    throw new Error('staged snapshot block path is invalid')
 }
 
 export async function copyBlock(

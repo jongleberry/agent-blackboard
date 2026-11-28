@@ -309,7 +309,23 @@ Partitioning only accepts a generated temporary export path and its cleanup capa
 schema-1 manifest, optionally verifies the caller's checksum and counts, and emits private
 read-only JSONL files with their own terminal manifests. Sessions and their ordered entries remain
 whole and contiguous. The defaults are 25 sessions and 1 MiB per partition; a session that cannot
-fit is rejected. Cleanup accepts either generated artifact or both. Explicit absolute export
+fit is rejected.
+
+Opt-in filters run client-side, so they work against any server and change nothing in the
+`GET /snapshot` query: `since` (ISO-8601) keeps sessions whose `lastEntryAt ?? createdAt` is
+strictly after it (equal is dropped); `repository` (`owner/name`) keeps entries tagged through
+`data.repositories` (array) or `data.repository` (string), case-insensitively. An entry counts as
+tagged when the entry or its session carries the tag; an untagged entry in an untagged session is
+dropped, since tags are never inferred. Sessions left with no entries are dropped. `digest: true`
+writes compact `digest-<n>.jsonl` files instead of raw records: a `{"type":"digest"}` header (format
+and applied filters), one line per entry with `sessionId`, `parentSessionId`, `createdAt`,
+`repositories` (merged entry and session tags, or null), `schemaId` when present, and the entry
+`data`, then a `{"type":"digest-summary"}` line with the partition's session and entry counts.
+Digest files live in the same owned directory, so cleanup removes them. When every entry is
+filtered out, no partition files are written. With none of the three options set, output is
+unchanged.
+
+Cleanup accepts either generated artifact or both. Explicit absolute export
 destinations stay caller-owned and cannot be partitioned or cleaned up. The cleanup capability is
 required for cross-process CLI use; library calls in the same process may reuse the generated
 artifact's tracked capability.
