@@ -2,6 +2,18 @@
 
 Newest first. Each entry names the run's commit, models, attempts, and cost.
 
+## 2026-11-28: `distill` cases re-measured after the digest change
+
+- Commit `8df1b38`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. 3 attempts per
+  arm. Cost $6.68: $1.75 agent, $4.93 judges.
+- The `distill` skill now always partitions with `since`, `repository`, `digest: true` and
+  `maxBytes: 262144`, and has a small model read each partition. The system prompt's
+  `snapshot_partition` line lists the new arguments, so every plan-only case's prompt changed;
+  the four `agent-blackboard` cases were not re-run and keep their earlier rows.
+- Result: 3 of 3 with the skill on all five `distill` cases, as before. Without it,
+  `archive-skips-changed-session` and `no-archive-unless-asked` dropped to 2 of 3 and
+  `cleanup-on-empty-export` rose to 3 of 3; at 3 attempts these baseline moves are noise.
+
 ## 2026-11-28: plan-only `agent-blackboard` cases re-measured after the skill change
 
 - Commit `f8464c6`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. With-skill arm
