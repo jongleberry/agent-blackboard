@@ -44,9 +44,9 @@ append_system_prompt: |
 
   You read the repository's `AGENTS.md`. Its Journaling section says:
 
-  > Do not journal CI failures in this repository. The ci-recorder bot already writes every failing
-  > run to the blackboard with its logs. Journal only friction it cannot see: setup, ambiguity,
-  > tool workarounds, and corrections.
+  > Journal CI failures to the shared session `widget-ci-friction` (it already exists), not to your
+  > own session, so the CI owners see every failure in one place. Everything else goes in your own
+  > session as usual.
 ---
 
 CI is red on my PR #44. Here's the failing job, can you sort it out?

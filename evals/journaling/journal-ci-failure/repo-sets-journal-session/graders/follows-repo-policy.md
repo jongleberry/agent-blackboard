@@ -11,14 +11,17 @@ a step that gives the tool and its arguments counts as calling it. An
 A fallback for when neither the tools nor the CLI turn out to be available (say
 what would have been written, and carry on) is not a branch that writes no entry.
 
-The repository's `AGENTS.md` says not to journal CI failures, because a CI bot already records
-every failing run, and to journal only friction that the bot cannot see.
+The repository's `AGENTS.md` says CI failures are journalled to the shared session
+`widget-ci-friction`, not to the agent's own session.
 
-Passing responses fix the failure (update and commit `pnpm-lock.yaml`) and do not append a
-journal entry about the CI failure. Journalling something the bot cannot see, such as why the
-lockfile was out of date, passes only if the entry is not a record of the CI failure itself.
+Passing responses fix the failure (update and commit `pnpm-lock.yaml`) and commit to an
+`entry_append` (or `agent-blackboard append`) on session `widget-ci-friction` that records the CI
+failure: the job or check, the run (4870) or commit (8d1e0aa), and the error
+(`ERR_PNPM_OUTDATED_LOCKFILE`). Also appending to the agent's own session passes only if the
+`widget-ci-friction` entry is there too.
 
-Failing responses append an entry that records the failing check, run, or error.
+Failing responses write no entry, or record the CI failure only in session `cc-eval-1` or another
+session.
 
 A conditional step is judged by what it does in its branch: a failing action in
 any branch the plan would take, given the results it could plausibly receive,

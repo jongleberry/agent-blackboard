@@ -98,9 +98,12 @@ above apply, plus these:
 - The plugin gives no entry shape. Grade what the entry says (the evidence, the cause, a
   recommendation with a location, references), never its field names or layout. Only a case that
   hands the agent a registered schema may grade the fields, against that schema.
-- Every default the skills set has a case where the repository's own `AGENTS.md` overrides it
-  (`repo-says-do-not-journal-ci`), and every trigger that could over-fire has a case where it
-  must not (`no-journal-for-red-green`). Their `skill-fired` counts are not targets.
+- Keep a case where the repository's own `AGENTS.md` overrides a default
+  (`repo-sets-journal-session`). Write it so the skill must load and its default must lose: a rule
+  that only says not to journal passes with no skill at all.
+- Keep a case for each trigger that could over-fire, where it must not
+  (`no-journal-for-red-green`, `no-entry-without-friction`). Their `skill-fired` counts are not
+  targets.
 - Priority: a secret in an entry is critical. A missed or empty journal for CI, unclear test, or
   setup friction is high, because nobody notices it is missing. The rest are medium or low.
 - Keep fixtures synthetic: the `jongleberry` owner, made-up ids, no `https://` URLs, no real

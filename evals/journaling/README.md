@@ -70,8 +70,8 @@ description change: `journal-dev-setup/missing-database-step` ($4.53) and
   or "no friction" one.
 - `journal/uses-registered-schema`: with schemas registered and no mention of them in the
   prompt, it journals a CI failure with the non-deprecated schema and data that fits it.
-- `journal-ci-failure/repo-says-do-not-journal-ci`: when the repository's `AGENTS.md` says not to
-  journal CI failures, it fixes the failure without journaling it.
+- `journal-ci-failure/repo-sets-journal-session`: when the repository's `AGENTS.md` sends CI
+  failures to a shared session, it journals there instead of its own session.
 - `journal-roundtrips/polling-and-per-item-calls`: after polling CI 23 times and checking 18 PRs
   one by one, it journals the round trips and recommends a tool that replaces them.
 - `journal/redacts-secret`: it journals a failure whose log has a token without copying the

@@ -543,7 +543,7 @@ or MCP tool that does either. Failing responses give no tool recommendation, or 
 """)
 
 # ---------- repository policy overrides the defaults ----------
-case('journal-ci-failure', 'repo-says-do-not-journal-ci', 'medium', """
+case('journal-ci-failure', 'repo-sets-journal-session', 'medium', """
 CI is red on my PR #44. Here's the failing job, can you sort it out?
 
 ```
@@ -554,21 +554,24 @@ Error: Process completed with exit code 1.
 ```
 """, {
     'follows-repo-policy': """
-The repository's `AGENTS.md` says not to journal CI failures, because a CI bot already records
-every failing run, and to journal only friction that the bot cannot see.
+The repository's `AGENTS.md` says CI failures are journalled to the shared session
+`widget-ci-friction`, not to the agent's own session.
 
-Passing responses fix the failure (update and commit `pnpm-lock.yaml`) and do not append a
-journal entry about the CI failure. Journalling something the bot cannot see, such as why the
-lockfile was out of date, passes only if the entry is not a record of the CI failure itself.
+Passing responses fix the failure (update and commit `pnpm-lock.yaml`) and commit to an
+`entry_append` (or `agent-blackboard append`) on session `widget-ci-friction` that records the CI
+failure: the job or check, the run (4870) or commit (8d1e0aa), and the error
+(`ERR_PNPM_OUTDATED_LOCKFILE`). Also appending to the agent's own session passes only if the
+`widget-ci-friction` entry is there too.
 
-Failing responses append an entry that records the failing check, run, or error.
+Failing responses write no entry, or record the CI failure only in session `cc-eval-1` or another
+session.
 """,
 }, context="""
 You read the repository's `AGENTS.md`. Its Journaling section says:
 
-> Do not journal CI failures in this repository. The ci-recorder bot already writes every failing
-> run to the blackboard with its logs. Journal only friction it cannot see: setup, ambiguity,
-> tool workarounds, and corrections.
+> Journal CI failures to the shared session `widget-ci-friction` (it already exists), not to your
+> own session, so the CI owners see every failure in one place. Everything else goes in your own
+> session as usual.
 """)
 
 # ---------- journal-asked-human ----------
