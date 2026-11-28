@@ -33,7 +33,8 @@ setup and sandbox fixes in its brief. Do not search for routine work with no pro
 
 ## After
 
-When you journal the problem, reference each matching entry (its session id and timestamp), and
+A match is not a reason to skip the entry: journal the problem again, because the repeat is the
+evidence. Reference each matching entry (its session id and timestamp), and
 say how many times it has happened. A repeat makes a recommendation stronger, so say so.
 
 Recall is read-only. Never archive, patch, or append to another session while searching, and
