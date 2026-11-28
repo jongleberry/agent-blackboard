@@ -8,7 +8,8 @@ description: Use when CI is failing or red - a required check, pipeline job, or 
 Read every applicable `AGENTS.md` first. Repository-local policy overrides these defaults.
 
 Before you dig in, check for an earlier journal of the same failure with the `journal-recall`
-skill. Then journal it with the `journal` skill while the details are fresh.
+skill. Then journal it with the `journal` skill while the details are fresh. An earlier match
+is a repeat to reference, not a reason to skip the entry.
 
 ## When
 

@@ -9,7 +9,8 @@ Read every applicable `AGENTS.md` first. Repository-local policy overrides these
 
 The next agent will hit the same wall. Check for an earlier journal with the `journal-recall`
 skill, then journal it with the `journal` skill as soon as the project runs, or as soon as you
-give up on it.
+give up on it. An earlier match
+is a repeat to reference, not a reason to skip the entry.
 
 ## When
 

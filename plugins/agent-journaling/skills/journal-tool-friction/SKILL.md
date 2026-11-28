@@ -9,7 +9,8 @@ Read every applicable `AGENTS.md` first. Repository-local policy overrides these
 
 Friction you route around is invisible to the people who could fix it. Check for an earlier
 journal with the `journal-recall` skill; most tool friction repeats. Then journal it with the
-`journal` skill once the workaround works or you give up on the tool.
+`journal` skill once the workaround works or you give up on the tool. An earlier match
+is a repeat to reference, not a reason to skip the entry.
 
 ## When
 

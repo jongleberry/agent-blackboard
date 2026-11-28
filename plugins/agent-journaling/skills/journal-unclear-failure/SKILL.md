@@ -9,7 +9,8 @@ Read every applicable `AGENTS.md` first. Repository-local policy overrides these
 
 The friction is the time between the failure and knowing its cause. Check for an earlier journal
 with the `journal-recall` skill, then journal it with the `journal` skill as soon as you have the
-evidence, even before you know the cause.
+evidence, even before you know the cause. An earlier match
+is a repeat to reference, not a reason to skip the entry.
 
 ## When
 
