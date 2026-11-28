@@ -41,14 +41,20 @@ Return one JSON object to the caller:
 
 ## Parallel partition inspection prompt
 
-When a snapshot is split into multiple partition files, give each read-only subagent one
-non-overlapping partition path:
+`snapshot_partition` is called with `digest: true`, so each `digest-<n>.jsonl` file is already
+filtered by `since` and `repository`. Give each read-only subagent one non-overlapping partition
+path, running on a small, inexpensive model (such as Haiku):
 
 ```text
-Read only this local snapshot partition JSONL file: <partition-path>.
-Apply cursor filter since=<iso-or-none> and repository filter repo=<owner/name-or-none>.
-Return one JSON array of candidate observations:
-[{ "sessionId", "createdAt", "rootCause", "summary", "evidence", "severity", "repositories" }].
+Read only this local file: <partition-path>. It is a pre-filtered digest: a header line, then
+session lines ({ type: "session", sessionId, parentSessionId, agent, lastEntryAt, repositories }) each followed
+by that session's entries ({ createdAt, schemaId?, data }), then a summary line. Every entry in it
+is in scope; do not filter by date or repository. Cite an entry with the sessionId of the session
+line before it plus the entry's createdAt.
+Return one JSON object:
+{ "observations": [{ "sessionId", "createdAt", "rootCause", "summary", "evidence", "severity",
+"repositories" }], "sessions": [{ "sessionId", "lastEntryAt", "repositories" }] }, with one
+"sessions" item per session line, its values copied exactly.
 Use null for any missing field; never invent values.
 Do not call session_archive, snapshot_cleanup, file tickets, or edit repository files.
 ```

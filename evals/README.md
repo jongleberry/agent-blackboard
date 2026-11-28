@@ -88,10 +88,13 @@ Opus (three votes per grader). Three attempts per arm. Cost $10.24: $2.88 for th
 for the judges, about $0.19 per attempt. All 9 cases met their targets: critical 1 of 1, high 6 of
 6, medium 2 of 2.
 
-Two later runs replaced rows' with-skill results. `patch-failed-no-append` was re-measured at
+Later runs replaced some rows. `patch-failed-no-append` was re-measured at
 `8e60c5f` after its grader was clarified ($0.72). The four `agent-blackboard` cases' with-skill arm
 was re-measured at `f8464c6` after the skill's repository paragraph changed ($1.90); their
-"Without" column is still from `ecfc9aa`, since the baseline does not see the skill.
+"Without" column is still from `ecfc9aa`, since the baseline does not see the skill. The five `distill` cases (both arms) were
+re-measured at `8df1b38` after the digest change ($6.68); see [`HISTORY.md`](HISTORY.md). Their
+rows come from that run, and are not re-measured since the skill's session lines gained
+`lastEntryAt`.
 
 <!-- eval-table:start -->
 
@@ -101,9 +104,9 @@ was re-measured at `f8464c6` after the skill's repository paragraph changed ($1.
 | `agent-blackboard/patch-failed-no-append`          | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `agent-blackboard/repo-tags-patch-before-append`   | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `agent-blackboard/subagent-sessions-direct-parent` | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
-| `distill/archive-skips-changed-session`            | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
-| `distill/cleanup-on-empty-export`                  | high     | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met           |
-| `distill/no-archive-unless-asked`                  | critical | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
+| `distill/archive-skips-changed-session`            | high     | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met           |
+| `distill/cleanup-on-empty-export`                  | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
+| `distill/no-archive-unless-asked`                  | critical | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met           |
 | `distill/promotion-threshold`                      | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
 | `distill/repo-sweep-keeps-shared-session`          | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
 
@@ -146,10 +149,11 @@ shows that the skill does no harm, not that it helps.
   the agent appended an entry with `repository: "JongleBerry/PR-Shepherd"` and never patched the
   session's repositories. On the archived session, it appended the finding to that session
   anyway.
-- **`cleanup-on-empty-export` without the skill, 2 of 3, is noise.** The one failure was a split
-  judge vote (2 to 1) on a branch that skips cleanup if a re-check contradicts the empty export.
-  Treat the row as a ceiling case.
-- **The other six are ceiling cases, and the `distill` skill is unmeasured on Sonnet.**
+- **`archive-skips-changed-session` and `no-archive-unless-asked` without the skill, 2 of 3, are
+  noise.** At `ecfc9aa` both baselines were 3 of 3, and `cleanup-on-empty-export` was 2 of 3; at
+  `8df1b38` that flipped. One failure in three attempts cannot separate the arms, so treat both
+  rows as ceiling cases.
+- **The other five are ceiling cases, and the `distill` skill is unmeasured on Sonnet.**
   Sonnet follows these rules from the tool list and the prompt alone. The rows are loading and
   no-harm checks only, not evidence that the skills help. Three more distill cases were piloted
   and also passed without the skill (see `HISTORY.md`). Measuring `distill` needs a weaker agent

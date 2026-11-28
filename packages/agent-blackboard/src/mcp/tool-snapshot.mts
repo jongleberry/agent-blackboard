@@ -96,6 +96,11 @@ export function handleSnapshotPartition(
     throw new Error('"checksum" must be a SHA-256 hex digest.')
   }
   const counts = optionalCounts(args.counts)
+  const since = args.since === undefined ? undefined : requiredString(args.since, 'since')
+  const repository =
+    args.repository === undefined ? undefined : requiredString(args.repository, 'repository')
+  if (args.digest !== undefined && typeof args.digest !== 'boolean')
+    throw new Error('"digest" must be a boolean.')
   return partitionSnapshot({
     path,
     cleanupToken,
@@ -103,6 +108,9 @@ export function handleSnapshotPartition(
     ...(maxBytes === undefined ? {} : { maxBytes }),
     ...(checksum === undefined ? {} : { checksum: { algorithm: 'sha256', value: checksum } }),
     ...(counts === undefined ? {} : { counts }),
+    ...(since === undefined ? {} : { since }),
+    ...(repository === undefined ? {} : { repository }),
+    ...(args.digest === undefined ? {} : { digest: args.digest }),
   })
 }
 

@@ -53,6 +53,22 @@ export const SNAPSHOT_TOOLS: Tool[] = [
           minimum: 1,
           description: 'Maximum bytes per partition (default 1048576).',
         },
+        since: {
+          type: 'string',
+          description:
+            'ISO-8601 cursor: keep only sessions whose lastEntryAt (or createdAt) is strictly after it.',
+        },
+        repository: {
+          type: 'string',
+          pattern: '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$',
+          description:
+            'owner/name: keep only entries tagged for it (entry or session data.repositories / data.repository, case-insensitive); untagged entries are dropped.',
+        },
+        digest: {
+          type: 'boolean',
+          description:
+            'Write compact digest-N.jsonl files (session lines each followed by their entries) instead of raw records.',
+        },
         checksum: {
           type: 'string',
           pattern: '^[a-f0-9]{64}$',

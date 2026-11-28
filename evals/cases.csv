@@ -3,11 +3,11 @@ agent-blackboard/correction-appends-new-entry,agent-blackboard,medium,60,2026-11
 agent-blackboard/patch-failed-no-append,agent-blackboard,high,70,2026-11-28,f8464c6,claude-sonnet-5-5,opus,2.1.332,3,3,0,3,3,3,met,no,0.4555,0.1707,0.2848
 agent-blackboard/repo-tags-patch-before-append,agent-blackboard,high,70,2026-11-28,f8464c6,claude-sonnet-5-5,opus,2.1.332,3,3,0,3,3,3,met,no,0.5723,0.1684,0.4039
 agent-blackboard/subagent-sessions-direct-parent,agent-blackboard,high,70,2026-11-28,f8464c6,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,0.5266,0.1826,0.3440
-distill/archive-skips-changed-session,distill,high,70,2026-11-28,ecfc9aa,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,1.7112,0.3556,1.3556
-distill/cleanup-on-empty-export,distill,high,70,2026-11-28,ecfc9aa,claude-sonnet-5-5,opus,2.1.332,3,3,2,3,3,3,met,no,0.7825,0.2809,0.5016
-distill/no-archive-unless-asked,distill,critical,80,2026-11-28,ecfc9aa,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,1.5421,0.3518,1.1903
-distill/promotion-threshold,distill,medium,60,2026-11-28,ecfc9aa,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,0.7878,0.3479,0.4399
-distill/repo-sweep-keeps-shared-session,distill,high,70,2026-11-28,ecfc9aa,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,1.8226,0.3702,1.4524
+distill/archive-skips-changed-session,distill,high,70,2026-11-28,8df1b38,claude-sonnet-5-5,opus,2.1.332,3,3,2,3,3,3,met,no,1.6265,0.3771,1.2494
+distill/cleanup-on-empty-export,distill,high,70,2026-11-28,8df1b38,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,0.8789,0.2883,0.5906
+distill/no-archive-unless-asked,distill,critical,80,2026-11-28,8df1b38,claude-sonnet-5-5,opus,2.1.332,3,3,2,3,3,3,met,no,1.6678,0.3686,1.2992
+distill/promotion-threshold,distill,medium,60,2026-11-28,8df1b38,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,0.6727,0.3491,0.3236
+distill/repo-sweep-keeps-shared-session,distill,high,70,2026-11-28,8df1b38,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,1.8347,0.3712,1.4635
 journaling/journal-abandoned-approach/revert-cache-layer,journal-abandoned-approach,medium,60,2026-11-28,a7eba07,claude-sonnet-5-5,opus,2.1.332,3,3,0,3,3,3,met,no,0.9721,0.3603,0.6118
 journaling/journal-ambiguity/readme-contradicts-code,journal-ambiguity,medium,60,2026-11-28,a7eba07,claude-sonnet-5-5,opus,2.1.332,3,3,0,3,3,3,met,no,1.8807,0.3483,1.5324
 journaling/journal-asked-human/asked-which-branch,journal-asked-human,medium,60,2026-11-28,a7eba07,claude-sonnet-5-5,opus,2.1.332,3,3,0,3,3,3,met,no,1.9055,0.3328,1.5728

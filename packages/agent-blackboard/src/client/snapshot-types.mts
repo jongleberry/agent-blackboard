@@ -62,6 +62,27 @@ export interface SnapshotPartitionOptions extends SnapshotVerification {
   maxSessions?: number
   /** Maximum bytes in one partition. Defaults to 1 MiB. */
   maxBytes?: number
+  /**
+   * ISO-8601 cursor. Keeps only sessions whose `lastEntryAt ?? createdAt` is strictly after it
+   * (equal is dropped). Opt-in; with no filter option the output is unchanged.
+   */
+  since?: string
+  /**
+   * `owner/name`. Keeps only entries tagged for it through `data.repositories` (array) or
+   * `data.repository` (string), case-insensitive. An entry counts as tagged when the entry OR its
+   * session carries the tag; an untagged entry in an untagged session is dropped. Tags are never
+   * inferred. Sessions left with no entries are dropped. Opt-in.
+   */
+  repository?: string
+  /**
+   * Writes compact `digest-N.jsonl` files instead of raw records: a header line, then each kept
+   * session as a session line (`sessionId`, `parentSessionId`, `agent`, the session's own
+   * `repositories` or null) followed by its entries (`createdAt`, optional `schemaId`, and the
+   * entry `data` unchanged), and a `digest-summary` line with the counts. A session never splits
+   * across partitions. Cite an entry by the preceding session line's `sessionId` plus its
+   * `createdAt`. Digest files live in the same owned directory, so cleanup removes them. Opt-in.
+   */
+  digest?: boolean
 }
 
 export interface SnapshotPartition {

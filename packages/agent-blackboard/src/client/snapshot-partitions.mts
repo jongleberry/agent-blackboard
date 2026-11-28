@@ -3,6 +3,7 @@ import { chmod, lstat, mkdtemp, open } from 'node:fs/promises'
 import type { FileHandle } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { isAbsolute, resolve } from 'node:path'
+import { filterFrom, formatFor } from './snapshot-digest.mjs'
 import { stageSnapshot } from './snapshot-partition-read.mjs'
 import { writePartitions } from './snapshot-partition-write.mjs'
 import { cleanupSnapshotPartitions } from './snapshot-partition-cleanup.mjs'
@@ -60,6 +61,7 @@ export async function partitionSnapshot(
   assertGeneratedPath(options.path, SOURCE_NAME, 'snapshot path')
   const cleanupToken = options.cleanupToken ?? knownCleanupToken(options.path)
   assertCleanupToken(cleanupToken)
+  const filter = filterFrom(options)
   const before = await lstat(options.path, { bigint: true })
   if (!before.isFile() || before.isSymbolicLink() || before.nlink !== 1n)
     throw new Error('snapshot path must be an unlinked generated regular file')
@@ -91,7 +93,7 @@ export async function partitionSnapshot(
     )
       throw new Error('snapshot path changed while it was being opened')
     await assertSnapshotMarker(options.path, source, cleanupToken)
-    const staged = await stageSnapshot(source, stage)
+    const staged = await stageSnapshot(source, stage, filter)
     const after = await source.stat({ bigint: true })
     /* v8 ignore next -- source mutation during an owned read-only descriptor is race-only */
     if (
@@ -114,6 +116,7 @@ export async function partitionSnapshot(
       directory,
       assertLimit(options.maxSessions, MAX_SESSIONS, 'maxSessions'),
       assertLimit(options.maxBytes, MAX_BYTES, 'maxBytes'),
+      formatFor(filter),
     )
     return { directory, partitions, cleanupToken }
   } catch (error) {

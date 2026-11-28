@@ -291,3 +291,47 @@ it('validates partition and cleanup arguments before operating on the filesystem
     'accepts flags only',
   )
 })
+
+it('passes --since, --repository, and --digest through to partitioning', async () => {
+  const path = join(tmpdir(), `agent-blackboard-snapshot-${randomUUID()}.jsonl`)
+  await writeFile(
+    path,
+    await readFile(new URL('../__tests__/fixtures/digest-snapshot.jsonl', import.meta.url)),
+    { mode: 0o400 },
+  )
+  const cleanupToken = createCleanupToken()
+  const sourceFile = await open(path, 'r')
+  await writeSnapshotMarker(path, sourceFile, cleanupToken)
+  await sourceFile.close()
+  const ctx = createFakeContext({ env: {} })
+  const base = ['partition', '--path', path, '--cleanup-token', cleanupToken]
+  try {
+    await runSnapshot(
+      [
+        ...base,
+        '--since',
+        '2026-02-01T00:00:00.000Z',
+        '--repository',
+        'jongleberry/alpha',
+        '--digest',
+      ],
+      ctx,
+    )
+    const result = JSON.parse(ctx.stdoutLines[0]!) as {
+      directory: string
+      partitions: Array<{ path: string; counts: { entries: number } }>
+    }
+    expect(result.partitions[0]!.path).toContain('digest-1.jsonl')
+    expect(result.partitions[0]!.counts.entries).toBe(3)
+    await runSnapshot(
+      ['cleanup', '--path', path, '--directory', result.directory, '--cleanup-token', cleanupToken],
+      ctx,
+    )
+    await expect(runSnapshot([...base, '--digest=yes'], ctx)).rejects.toThrow(
+      '--digest does not accept a value',
+    )
+    await expect(runSnapshot([...base, '--since'], ctx)).rejects.toThrow('--since requires a value')
+  } finally {
+    await rm(path, { force: true })
+  }
+})
