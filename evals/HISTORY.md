@@ -2,6 +2,13 @@
 
 Newest first. Each entry names the run's commit, models, attempts, and cost.
 
+## 2026-11-28: digest session lines keep `lastEntryAt`, not re-measured
+
+No run. From the PR #88 review: each digest session line now carries the exported `lastEntryAt`,
+the reader subagents return it, and archival compares against it. Step 2 takes the caller's
+`maxBytes` and says to report a too-large session and stop. These edit the `distill` skill and its
+reader prompt, so the five `distill` rows below are not comparable with this text.
+
 ## 2026-11-28: `distill` cases re-measured after the digest change
 
 - Commit `8df1b38`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. 3 attempts per

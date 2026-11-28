@@ -70,10 +70,7 @@ export function renderSession(
   entries: Obj[],
   filter: SnapshotFilter,
 ): { lines: string[]; entries: number } | undefined {
-  if (filter.since) {
-    const last = (session.lastEntryAt ?? session.createdAt) as string
-    if (!(Date.parse(last) > filter.since.time)) return undefined
-  }
+  if (sinceExcludes(session, filter)) return undefined
   const kept = entries
     .map((entry) => ({ entry, tags: mergeTags(entry.data as Obj, session.data as Obj) }))
     .filter(
@@ -89,6 +86,7 @@ export function renderSession(
           sessionId: session.id,
           parentSessionId: session.parentSessionId,
           agent: session.agent,
+          lastEntryAt: session.lastEntryAt ?? null,
           repositories: sessionTags.length > 0 ? sessionTags : null,
         }),
         ...kept.map(({ entry }) =>
@@ -104,6 +102,13 @@ export function renderSession(
         ...kept.map(({ entry }) => snapshotLine({ type: 'entry', entry })),
       ]
   return { lines, entries: kept.length }
+}
+
+/** True when `since` drops this session, so its entries need not be kept while staging. */
+export function sinceExcludes(session: Obj, filter: SnapshotFilter): boolean {
+  if (!filter.since) return false
+  const last = (session.lastEntryAt ?? session.createdAt) as string
+  return !(Date.parse(last) > filter.since.time)
 }
 
 /** Frames digest files (`digest-N.jsonl`); raw or unfiltered output keeps today's framing. */

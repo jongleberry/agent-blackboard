@@ -92,6 +92,7 @@ describe('digest', () => {
         sessionId: 'sess-a',
         parentSessionId: null,
         agent: 'claude-code',
+        lastEntryAt: '2026-02-01T01:00:00.000Z',
         repositories: ['jongleberry/alpha'],
       },
       {
@@ -99,6 +100,7 @@ describe('digest', () => {
         sessionId: 'sess-b',
         parentSessionId: 'sess-a',
         agent: 'claude-code',
+        lastEntryAt: '2026-02-03T00:00:00.000Z',
         repositories: null,
       },
       {
@@ -106,6 +108,7 @@ describe('digest', () => {
         sessionId: 'sess-c',
         parentSessionId: null,
         agent: 'claude-code',
+        lastEntryAt: null,
         repositories: null,
       },
       {
@@ -113,6 +116,7 @@ describe('digest', () => {
         sessionId: 'sess-d',
         parentSessionId: null,
         agent: 'claude-code',
+        lastEntryAt: '2026-02-05T00:20:00.000Z',
         repositories: ['jongleberry/beta'],
       },
     ])

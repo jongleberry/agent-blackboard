@@ -12,7 +12,7 @@ import {
 } from './snapshot-partition-format.mjs'
 import { readLines, writeAll } from './snapshot-partition-io.mjs'
 import { assertDirectoryIdentity, captureDirectoryIdentity } from './snapshot-artifact-removal.mjs'
-import type { SnapshotFilter } from './snapshot-digest.mjs'
+import { sinceExcludes, type SnapshotFilter } from './snapshot-digest.mjs'
 import { stageFilteredSession, type PendingSession } from './snapshot-digest-stage.mjs'
 import type { SnapshotManifest } from './snapshot-types.mjs'
 
@@ -40,6 +40,7 @@ export async function stageSnapshot(
   let current: (SnapshotBlock & { file: FileHandle }) | undefined
   let manifest: SnapshotManifest | undefined
   let pending: PendingSession | undefined
+  let skipping = false
   let ordinal = 0
   let bytes = 0
   const finish = async (): Promise<void> => {
@@ -76,8 +77,9 @@ export async function stageSnapshot(
         await finish()
         ordinal += 1
         if (filter) {
-          pending = { session: record.session, entries: [], ordinal }
           consumeSnapshotRecord(record, state)
+          skipping = sinceExcludes(record.session, filter)
+          pending = skipping ? undefined : { session: record.session, entries: [], ordinal }
           continue
         }
         const path = join(directory, `session-${ordinal}.jsonl`)
@@ -94,9 +96,9 @@ export async function stageSnapshot(
           entries: 0,
           file,
         }
-      } else if (pending) {
+      } else if (pending || skipping) {
         consumeSnapshotRecord(record, state)
-        pending.entries.push(record.entry)
+        pending?.entries.push(record.entry)
         continue
       } else if (!current) throw new Error('snapshot entries must follow their session')
       consumeSnapshotRecord(record, state)

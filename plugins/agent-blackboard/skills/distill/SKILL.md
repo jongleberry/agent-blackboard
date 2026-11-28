@@ -44,7 +44,7 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
    {
      "path": "<export.path>",
      "cleanupToken": "<export.cleanupToken>",
-     "maxBytes": 262144,
+     "maxBytes": "<caller's maxBytes, or 262144>",
      "since": "<iso-or-omit>",
      "repository": "<owner/name-or-omit>",
      "digest": true,
@@ -54,9 +54,12 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
    ```
 
    The tool applies `since` and `repository` itself and writes one `digest-<n>.jsonl` file per
-   partition: session lines (`sessionId`, `parentSessionId`, `agent`, `repositories`) each followed
+   partition: session lines (`sessionId`, `parentSessionId`, `agent`, `lastEntryAt`,
+   `repositories`) each followed
    by that session's entries (`createdAt`, `data`). Cite an entry by its session line's `sessionId`
    plus the entry's `createdAt`.
+   If it fails because one session is too large for one partition, report that session's id and
+   stop (cleanup still runs); do not raise `maxBytes` past what a small model can read.
    Untagged entries are dropped for a repository sweep (tags are never inferred), and an empty
    `partitions` list means nothing matched. Record `directory` from the response so cleanup removes
    both the snapshot and the partition directory.
@@ -86,7 +89,8 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
    - By default, leave every session unarchived (`archivedSessions: []`).
    - Only when the caller explicitly requested archival, re-read each eligible distilled session via
      `session_search({ "sessionId": "<id>" })`. Call `session_archive({ "sessionId": "<id>" })`
-     only when its current `lastEntryAt` equals the `lastEntryAt` in the export. Otherwise skip it
+     only when its current `lastEntryAt` equals the exported `lastEntryAt` that the readers copied
+     from its session line. Otherwise skip it
      and leave it out of `archivedSessions`. Record `archivedAt` for each archived session.
    - In a repository-scoped sweep, do **not** archive a session whose `data.repositories` lists
      other repositories that were not part of this sweep.

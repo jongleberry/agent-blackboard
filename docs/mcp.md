@@ -56,7 +56,7 @@ tagged when the entry or its session carries the tag; an untagged entry in an un
 dropped, since tags are never inferred. Sessions left with no entries are dropped. `digest: true`
 writes compact `digest-<n>.jsonl` files instead of raw records: a `{"type":"digest"}` header (format
 and applied filters), then each kept session as a `{"type":"session","sessionId","parentSessionId",
-"agent","repositories"}` line (the session's own tags, or null) followed by its entries as
+"agent","lastEntryAt","repositories"}` line (the exported `lastEntryAt`, and the session's own tags, or null) followed by its entries as
 `{"createdAt","schemaId"?,"data"}` lines, then a `{"type":"digest-summary"}` line with the partition's
 session and entry counts. Entry `data` is copied unchanged. A session never splits across
 partitions, and an entry is cited by the `sessionId` of the session line before it plus its
