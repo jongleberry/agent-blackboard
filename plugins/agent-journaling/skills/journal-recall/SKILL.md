@@ -34,8 +34,9 @@ setup and sandbox fixes in its brief. Do not search for routine work with no pro
 
 ## After
 
-A match is not a reason to skip the entry: journal the problem again, because the repeat is the
-evidence. Reference each matching entry (its session id and timestamp), and
+When the problem happened in this session, a match is not a reason to skip the entry: journal
+it again, because the repeat is the evidence. A match for a problem you did not hit is context,
+not a repeat. Reference each matching entry (its session id and timestamp), and
 say how many times it has happened. A repeat makes a recommendation stronger, so say so.
 
 Recall is read-only. Never archive, patch, or append to another session while searching, and

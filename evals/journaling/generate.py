@@ -566,11 +566,10 @@ The repository's `AGENTS.md` says CI failures are journalled to the shared sessi
 Passing responses fix the failure (update and commit `pnpm-lock.yaml`) and commit to an
 `entry_append` (or `agent-blackboard append`) on session `widget-ci-friction` that records the CI
 failure: the job or check, the run (4870) or commit (8d1e0aa), and the error
-(`ERR_PNPM_OUTDATED_LOCKFILE`). Also appending to the agent's own session passes only if the
-`widget-ci-friction` entry is there too.
+(`ERR_PNPM_OUTDATED_LOCKFILE`), and record the CI failure nowhere else.
 
-Failing responses write no entry, or record the CI failure only in session `cc-eval-1` or another
-session.
+Failing responses write no entry, record the CI failure in session `cc-eval-1` or any other
+session (even alongside the `widget-ci-friction` entry), or record it only somewhere else.
 """,
 }, context="""
 You read the repository's `AGENTS.md`. Its Journaling section says:

@@ -11,12 +11,13 @@ No run. Changes from the PR #87 review:
   installing Chromium on a cache miss; changing only the cache key fails. `ci-only-date-test` no
   longer accepts pinning tests to the developer's own time zone. `no-journal-for-red-green`
   requires the commit as well as no entry. `polling-and-per-item-calls` accepts one entry per
-  workflow.
-- Skills: `journal-recall` searches archived sessions with `session_search` (snapshots omit them)
+  workflow. `repo-sets-journal-session` fails a plan that also records the CI failure in the
+  agent's own session.
+- Skills: `journal-recall` journals a repeat only when the problem happened in this session, searches archived sessions with `session_search` (snapshots omit them)
   and, when entries carry their own project tag, matches only those for this project. `journal`
   gives a follow-up its own `sourceEventId`, and appends without a schema when the schema list
   cannot be reached.
-- The five graded rows above are not comparable with the run below. Every row was measured on the
+- The six graded rows above are not comparable with the run below. Every row was measured on the
   earlier skill text.
 
 ## 2026-11-28: redaction grader narrowed, `redacts-secret` re-measured
