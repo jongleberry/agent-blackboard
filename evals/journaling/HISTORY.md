@@ -16,7 +16,8 @@ No run. Changes from the PR #87 review:
 - Skills: `journal-recall` journals a repeat only when the problem happened in this session, searches archived sessions with `session_search` (snapshots omit them)
   and, when entries carry their own project tag, matches only those for this project. `journal`
   gives a follow-up its own `sourceEventId`, and appends without a schema when the schema list
-  cannot be reached.
+  cannot be reached, and says in the final message what was not recorded when a queued entry
+  is rejected or an offline step blocks the append.
 - The six graded rows above are not comparable with the run below. Every row was measured on the
   earlier skill text.
 
