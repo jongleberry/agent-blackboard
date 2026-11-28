@@ -75,10 +75,12 @@ export interface SnapshotPartitionOptions extends SnapshotVerification {
    */
   repository?: string
   /**
-   * Writes compact `digest-N.jsonl` files instead of raw records: a header line, one line per
-   * entry (`sessionId`, `parentSessionId`, `createdAt`, merged `repositories` or null, optional
-   * `schemaId`, and the entry `data`), and a `digest-summary` line with the counts. Digest files
-   * live in the same owned directory, so cleanup removes them. Opt-in.
+   * Writes compact `digest-N.jsonl` files instead of raw records: a header line, then each kept
+   * session as a session line (`sessionId`, `parentSessionId`, `agent`, the session's own
+   * `repositories` or null) followed by its entries (`createdAt`, optional `schemaId`, and the
+   * entry `data` unchanged), and a `digest-summary` line with the counts. A session never splits
+   * across partitions. Cite an entry by the preceding session line's `sessionId` plus its
+   * `createdAt`. Digest files live in the same owned directory, so cleanup removes them. Opt-in.
    */
   digest?: boolean
 }

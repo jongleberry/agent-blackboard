@@ -109,7 +109,7 @@ cleanup safely. The token is printed in the compact JSON result from `snapshot e
 `--since` keeps sessions whose `lastEntryAt ?? createdAt` is strictly after the cursor;
 `--repository` keeps entries tagged for it on the entry or its session (`data.repositories` or
 `data.repository`, case-insensitive; untagged entries are dropped); `--digest` writes compact
-`digest-<n>.jsonl` files with entry content and citation keys only. See the
+`digest-<n>.jsonl` files: session lines each followed by their entries (`createdAt`, `schemaId`, `data`), cited by the session line's `sessionId` plus the entry's `createdAt`. See the
 [MCP reference](mcp.md#snapshot_partition) for the exact format.
 
 ## Schemas

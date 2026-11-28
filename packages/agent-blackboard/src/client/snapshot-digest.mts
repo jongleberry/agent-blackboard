@@ -81,17 +81,24 @@ export function renderSession(
         !filter.repository || tags.some((tag) => tag.toLowerCase() === filter.repository!.key),
     )
   if (kept.length === 0) return undefined
+  const sessionTags = mergeTags({}, session.data as Obj)
   const lines = filter.digest
-    ? kept.map(({ entry, tags }) =>
+    ? [
         snapshotLine({
-          sessionId: entry.sessionId,
+          type: 'session',
+          sessionId: session.id,
           parentSessionId: session.parentSessionId,
-          createdAt: entry.createdAt,
-          repositories: tags.length > 0 ? tags : null,
-          ...(typeof entry.schemaId === 'string' ? { schemaId: entry.schemaId } : {}),
-          data: entry.data,
+          agent: session.agent,
+          repositories: sessionTags.length > 0 ? sessionTags : null,
         }),
-      )
+        ...kept.map(({ entry }) =>
+          snapshotLine({
+            createdAt: entry.createdAt,
+            ...(typeof entry.schemaId === 'string' ? { schemaId: entry.schemaId } : {}),
+            data: entry.data,
+          }),
+        ),
+      ]
     : [
         snapshotLine({ type: 'session', session }),
         ...kept.map(({ entry }) => snapshotLine({ type: 'entry', entry })),

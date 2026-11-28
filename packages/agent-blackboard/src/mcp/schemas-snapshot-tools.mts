@@ -67,7 +67,7 @@ export const SNAPSHOT_TOOLS: Tool[] = [
         digest: {
           type: 'boolean',
           description:
-            'Write compact digest-N.jsonl files (entry content plus citation keys only) instead of raw records.',
+            'Write compact digest-N.jsonl files (session lines each followed by their entries) instead of raw records.',
         },
         checksum: {
           type: 'string',

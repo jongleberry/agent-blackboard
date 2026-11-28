@@ -46,9 +46,11 @@ filtered by `since` and `repository`. Give each read-only subagent one non-overl
 path, running on a small, inexpensive model (such as Haiku):
 
 ```text
-Read only this local file: <partition-path>. It is a pre-filtered digest: a header line, one JSON
-line per entry ({ sessionId, parentSessionId, createdAt, repositories, schemaId?, data }), and a
-summary line. Every entry in it is in scope; do not filter by date or repository.
+Read only this local file: <partition-path>. It is a pre-filtered digest: a header line, then
+session lines ({ type: "session", sessionId, parentSessionId, agent, repositories }) each followed
+by that session's entries ({ createdAt, schemaId?, data }), then a summary line. Every entry in it
+is in scope; do not filter by date or repository. Cite an entry with the sessionId of the session
+line before it plus the entry's createdAt.
 Return one JSON array of candidate observations:
 [{ "sessionId", "createdAt", "rootCause", "summary", "evidence", "severity", "repositories" }].
 Use null for any missing field; never invent values.

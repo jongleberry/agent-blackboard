@@ -54,7 +54,9 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
    ```
 
    The tool applies `since` and `repository` itself and writes one `digest-<n>.jsonl` file per
-   partition: entry content plus `sessionId`, `parentSessionId`, `createdAt`, and `repositories`.
+   partition: session lines (`sessionId`, `parentSessionId`, `agent`, `repositories`) each followed
+   by that session's entries (`createdAt`, `data`). Cite an entry by its session line's `sessionId`
+   plus the entry's `createdAt`.
    Untagged entries are dropped for a repository sweep (tags are never inferred), and an empty
    `partitions` list means nothing matched. Record `directory` from the response so cleanup removes
    both the snapshot and the partition directory.
