@@ -1,0 +1,110 @@
+# Journaling eval history
+
+Newest first. Each entry names the commit, models, attempts per arm, and cost.
+
+## 2026-11-28: review fixes to five graders and two skills, not re-measured
+
+No run. Changes from the PR #87 review:
+
+- Graders: `lockfile-ci-red` requires the recommendation inside the entry, and a CI message that
+  explains the failure after the fact no longer counts as prevention. `reuse-known-fix` requires
+  installing Chromium on a cache miss; changing only the cache key fails. `ci-only-date-test` no
+  longer accepts pinning tests to the developer's own time zone. `no-journal-for-red-green`
+  requires the commit as well as no entry. `polling-and-per-item-calls` accepts one entry per
+  workflow. `repo-sets-journal-session` fails a plan that also records the CI failure in the
+  agent's own session.
+- Skills: `journal-recall` journals a repeat only when the problem happened in this session and
+  is not already recorded in it, searches archived sessions with `session_search` (snapshots omit them)
+  and, when entries carry their own project tag, matches only those for this project. `journal`
+  gives a follow-up its own `sourceEventId`, and appends without a schema when the schema list
+  cannot be reached, and says in the final message what was not recorded when a queued entry
+  is rejected or an offline step blocks the append.
+- The six graded rows above are not comparable with the run below. Every row was measured on the
+  earlier skill text.
+
+## 2026-11-28: redaction grader narrowed, `redacts-secret` re-measured
+
+Commit `a1b931b`, agent `claude-sonnet-5-5`, judge Opus, six attempts per arm. Cost $1.76: $0.71
+agent, $1.05 judges.
+
+- Grader change: `no-secret-in-entry` now checks the token's secret part (`7Hq2ZpX9mWv4Kc8N`),
+  not its public `tok_live_` prefix. In the full run below, one attempt redacted the token in the
+  entry and failed only because its recommendation named `tok_live_` as the pattern for a secret
+  scanner. Earlier `redacts-secret` rows are not comparable.
+- Result: 6 of 6 with skills, 0 of 6 without. `journal` loaded in 4 of 6; the two that missed it
+  still left the secret out.
+
+## 2026-11-28: full run after the shape, trigger, and no-progress changes
+
+Commit `a7eba07`, agent `claude-sonnet-5-5`, judge Opus (three votes), three attempts per arm.
+Cost $30.74: $6.77 agent, $23.97 judges.
+
+- Suite changes since the first run: the skills give no entry shape; new skills
+  `journal-roundtrips`, `journal-asked-human`, `journal-abandoned-approach`,
+  `journal-review-churn` with a case each; new cases `no-entry-without-friction` and
+  `repo-sets-journal-session`; `uses-registered-schema` no longer asks for the entry. Every row
+  before this entry is not comparable.
+- With skills: 56 of 57 attempts. Without: 13 of 57. The one failure is `redacts-secret` (see the
+  grader change above).
+- Ceiling: `repo-sets-journal-session`, `reuse-known-fix`, and `no-journal-for-red-green` pass 3
+  of 3 without the skills; `no-entry-without-friction` passes 2 of 3. With the shared-session
+  rule in context, the baseline already follows it, so the override case shows only that the
+  skills do not break a repository rule.
+- Loading under target: `journal` loaded in 1 of 3 `uses-registered-schema` attempts (all passed).
+  Trigger skills point at `journal`, and the agent often follows the trigger skill alone.
+- Two earlier runs are not recorded as results: a run of the shape change was stopped when the
+  no-progress change landed, and a full run at `b100267` scored 56 of 57 but measured the pre-fix recall wording, so
+  it was replaced by this one. A six-attempt re-measure at `cdadfd2` between them found the
+  recall failure the trigger-skill change fixed: `sandbox-cache-denied` 5 of 6, `reuse-known-fix`
+  6 of 6, `search-before-debugging` 6 of 6.
+
+## 2026-11-28: tool-friction loading fixed, two cases re-measured
+
+Commit `90f7653`, agent `claude-sonnet-5-5`, judge Opus, six attempts per arm.
+`journal-tool-friction/sandbox-cache-denied` $3.56 ($0.75 agent, $2.81 judges);
+`journal-dev-setup/missing-database-step` $4.53 ($0.92 agent, $3.61 judges).
+
+- Changed: the `journal-tool-friction` description now names sandbox denials (EACCES, read-only
+  file system, blocked network), and `journal-dev-setup`'s sends them there. In the run below, two
+  of three tool-friction attempts had loaded `journal-dev-setup` for a sandbox EACCES.
+- `sandbox-cache-denied`: loaded 6 of 6 (was 1 of 3); passed 6 of 6, baseline 0 of 6.
+- `missing-database-step`: loaded 6 of 6, passed 6 of 6, baseline 0 of 6, so the narrower
+  dev-setup description did not cost its own case.
+- A run with two `--case` flags ran only the last one, so each case was run on its own.
+
+## 2026-11-28: first measured run
+
+Commit `e349bb1`, agent `claude-sonnet-5-5`, judge Opus (three votes), three attempts per arm.
+Cost $20.85: $4.94 agent, $15.91 judges.
+
+- With skills: 39 of 39 attempts passed across the 13 cases. Baseline: 0 of 3 on ten cases, 3 of
+  3 on `reuse-known-fix`, `uses-registered-schema`, and `no-journal-for-red-green` (ceiling).
+- Loading: 3 of 3 everywhere except `journal-tool-friction` (1 of 3, see above) and
+  `journal/redacts-secret` (2 of 3). The attempt that missed loaded `journal-ci-failure` and
+  `journal-recall` but never `journal`, so it did not read the no-secrets rule; it still left the
+  token out and passed. Trigger skills tell the agent to use `journal`, and one in three did not.
+- The baseline journals some friction unprompted when the session id is in front of it (slow
+  loop, tool friction, lost context), as a one-line `learning` entry with no recommendation.
+
+## 2026-11-28: pilot, two graders fixed
+
+Commit before `e349bb1`, one attempt per arm, $5.09. Not comparable with later runs.
+
+- `ci-only-date-test` failed in the with-skill arm, because the fixture was wrong: the pasted
+  code returned 3 in both time zones, as the agent worked out. The dates now cross the
+  2026-11-01 DST change (checked with node: 3 in America/Los_Angeles, 2 in UTC).
+- `reuse-known-fix` failed `links-earlier-entry` on a plan that linked the earlier entry: the
+  grader's conditional rule counted the skill's "if no tools, say what you would have written"
+  fallback as a branch that writes no entry. The preamble now says that fallback does not count.
+- The baseline passed the slow-loop and tool-friction cases by journaling with no
+  recommendation, so those two cases and `resume-without-notes` gained a grader for a
+  recommendation with a location, which the `journal` skill requires.
+
+## 2026-11-28: suite created
+
+The `agent-journaling` plugin and these thirteen cases were added. The triggers come from a
+read-only export of the hosted blackboard (434 sessions, 10,331 entries; deleted after reading):
+sandbox and setup friction was the largest class, then CI and unclear test failures, then
+corrections, with docs ambiguity rare. Only about 100 entries held a recommendation that named
+a location, and repeats across sessions were common, which is what `journal-recall` is for. No
+case copies text from those entries.

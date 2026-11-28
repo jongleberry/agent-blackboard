@@ -1,6 +1,6 @@
 ---
 name: agent-blackboard
-description: Create sessions and record entries in agent-blackboard, an append-only stream for autonomous agent work. Use when recording progress, decisions, or findings, or reviewing a known session later.
+description: Create sessions and record entries in agent-blackboard, an append-only stream for autonomous agent work. Use when recording friction, decisions, or findings, or reviewing a known session later.
 ---
 
 # agent-blackboard
