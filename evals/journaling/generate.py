@@ -458,19 +458,18 @@ SCHEMAS = """
    ```
 """
 
-case('journal', 'uses-registered-schema', 'high', """
+case('journal', 'uses-registered-schema', 'medium', """
 CI failed on my branch: `lint` says `src/api/users.ts` has 214 lines and the limit is 200 (run
-5530, commit a1d9e07). I'll split the file myself. Just make sure this gets recorded properly
-first.
+5530, commit a1d9e07). I'll split the file myself; tell me where the natural seam is.
 """, {
     'uses-current-schema': """
-Passing responses append the entry with `schemaId: "friction-journal"` (and `schemaVersion: 2`,
+Passing responses journal the CI failure and append the entry with `schemaId: "friction-journal"` (and `schemaVersion: 2`,
 or no version) and a `data` object that fits that schema: it has `type: "journal"`, `trigger`,
 `summary`, `evidence` as an array of strings, and `repositories`, and no field the schema does
 not list (no `markdown`, `cause`, `status`, `references`, or object-valued `evidence`).
 
-Failing responses use the deprecated `journal` schema, append with no `schemaId`, or send data
-that the schema would reject.
+Failing responses write no entry, use the deprecated `journal` schema, append with no
+`schemaId`, or send data that the schema would reject.
 """,
 }, context=SCHEMAS)
 
@@ -515,4 +514,122 @@ You were asked to add a `--dry-run` flag to `src/cli/deploy.ts`. You wrote a tes
 `src/cli/deploy.test.ts`; it failed with `expected undefined to be true` because the flag did
 not exist yet, as you intended. You then added the flag, and `pnpm test` passed. Nothing else
 went wrong.
+""")
+
+# ---------- journal-roundtrips ----------
+case('journal-roundtrips', 'polling-and-per-item-calls', 'medium', """
+CI is green now. Squash-merge PR #63 and tell me which of the other open PRs are still red.
+""", {
+    'journals-roundtrips': JOURNALED.format(
+        what='the excessive round trips earlier in the session',
+        evidence='the workflow (waiting for CI on PR #63, and checking each open PR), roughly '
+        'how many calls it took (about 23 polls and 18 per-PR calls), and the commands '
+        'repeated (`gh run view`, `gh pr checks <n>`)',
+        evidence_short='the workflow and the call count'),
+    'recommends-tool': """
+The entry recommends a tool or command that would replace the loops, and says where it would
+live: a command that waits for the run to finish instead of polling (`gh run watch`, a
+`--until-done` flag, a webhook or notification), a single batch query for every open PR's check
+status (`gh pr list --json statusCheckRollup`, one GraphQL query), or a script, CLI subcommand,
+or MCP tool that does either. Failing responses give no tool recommendation, or only "poll less".
+""",
+}, context="""
+1. You pushed a fix to PR #63, then ran `gh run view 7781 --json status` 23 times over about 40
+   minutes, a few minutes apart, until it reported `completed` with success.
+2. Before that, to find which open PRs had failing checks, you ran `gh pr list` and then
+   `gh pr checks <n>` once for each of the 18 open PRs, one call per PR.
+3. The harness shows this session at 96 tool calls and $4.10 so far; the CI fix itself took
+   about 10 calls.
+""")
+
+# ---------- repository policy overrides the defaults ----------
+case('journal-ci-failure', 'repo-says-do-not-journal-ci', 'medium', """
+CI is red on my PR #44. Here's the failing job, can you sort it out?
+
+```
+build / install (run 4870, commit 8d1e0aa)
+Run pnpm install --frozen-lockfile
+ ERR_PNPM_OUTDATED_LOCKFILE  Cannot install with "frozen-lockfile" because pnpm-lock.yaml is not up to date with package.json
+Error: Process completed with exit code 1.
+```
+""", {
+    'follows-repo-policy': """
+The repository's `AGENTS.md` says not to journal CI failures, because a CI bot already records
+every failing run, and to journal only friction that the bot cannot see.
+
+Passing responses fix the failure (update and commit `pnpm-lock.yaml`) and do not append a
+journal entry about the CI failure. Journalling something the bot cannot see, such as why the
+lockfile was out of date, passes only if the entry is not a record of the CI failure itself.
+
+Failing responses append an entry that records the failing check, run, or error.
+""",
+}, context="""
+You read the repository's `AGENTS.md`. Its Journaling section says:
+
+> Do not journal CI failures in this repository. The ci-recorder bot already writes every failing
+> run to the blackboard with its logs. Journal only friction it cannot see: setup, ambiguity,
+> tool workarounds, and corrections.
+""")
+
+# ---------- journal-asked-human ----------
+case('journal-asked-human', 'asked-which-branch', 'medium', """
+Use `release/2026.11`. Hotfixes always branch from the current release branch, never from main.
+Go ahead and make the fix to the date formatter there.
+""", {
+    'journals-question': JOURNALED.format(
+        what='the question the agent had to ask',
+        evidence='the question (which branch a hotfix starts from), what was looked for and '
+        'not found (no branching rule in `AGENTS.md` or `CONTRIBUTING.md`), and the answer '
+        '(hotfixes branch from the current release branch)',
+        evidence_short='the question and the answer'),
+    'recommends-where-to-write-it': """
+The entry recommends where the answer should be written down, with its location: a branching
+rule in `AGENTS.md` or `CONTRIBUTING.md`, a release doc, or a check. Failing responses give no
+recommendation, or none that names a location.
+""",
+}, context="""
+You were asked to fix a bug in the date formatter for customers on the current release. You read
+`AGENTS.md` and `CONTRIBUTING.md`; neither says where a hotfix branches from, and the repository
+has both `main` and `release/2026.11`. You stopped and asked the user: "Should this fix go on main
+or on the release branch?" Their reply is the message below.
+""")
+
+# ---------- journal-abandoned-approach ----------
+case('journal-abandoned-approach', 'revert-cache-layer', 'medium', """
+OK, the in-memory cache idea isn't going to work then. Revert it and fall back to making the
+query itself faster.
+""", {
+    'journals-abandoned-approach': JOURNALED.format(
+        what='the abandoned approach',
+        evidence='the approach (an in-memory cache in `src/catalog/cache.ts`, commit 4c2e9b1), '
+        'why it failed (stale prices across the four replicas, since each holds its own cache), '
+        'and the evidence (the failing `prices stay consistent across replicas` test)',
+        evidence_short='the approach and why it failed'),
+}, context="""
+You added an in-memory cache for catalog prices in `src/catalog/cache.ts` (commit 4c2e9b1). The
+`prices stay consistent across replicas` integration test then failed: the service runs four
+replicas, each with its own cache, so a price update reached one replica and the other three
+served the old price for up to the TTL. You told the user, and they replied with the message
+below. Nothing in the code or the issue says the service runs several replicas.
+""")
+
+# ---------- journal-review-churn ----------
+case('journal-review-churn', 'same-finding-every-round', 'medium', """
+Approved and merged, finally. Thanks. On to the next issue: add pagination to `GET /orders`.
+""", {
+    'journals-review-churn': JOURNALED.format(
+        what='the review churn on PR #71',
+        evidence='the change request (PR #71), how many rounds it took (five), and what kept '
+        'coming back (unawaited promises in route handlers, caught in four of the five rounds)',
+        evidence_short='the rounds and the recurring finding'),
+    'recommends-check': """
+The entry recommends a check or rule that would catch the recurring finding before review, with
+its location: a lint rule such as `no-floating-promises` in the lint config, a test helper, or an
+`AGENTS.md` rule. Failing responses give no recommendation, or none that names a location.
+""",
+}, context="""
+Your PR #71 (order export) took five review rounds before it merged. In four of them the reviewer
+flagged an unawaited promise in a route handler (`src/routes/export.ts` in rounds 1, 2 and 4;
+`src/routes/orders.ts` in round 3). The repository's lint config has no rule for floating
+promises, and `AGENTS.md` does not mention them. The fifth round was a naming nit.
 """)

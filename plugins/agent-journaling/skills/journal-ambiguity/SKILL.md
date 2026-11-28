@@ -8,8 +8,8 @@ description: Use when code, docs, or instructions are ambiguous or wrong and you
 Read every applicable `AGENTS.md` first. Repository-local policy overrides these defaults.
 
 When you had to guess what code or a rule means, the guess is a decision someone will want to
-check, and the doubt is friction the next reader pays again. Journal it with the `journal` skill,
-`trigger: "ambiguity"`, when you make the choice, not at the end of the task.
+check, and the doubt is friction the next reader pays again. Journal it with the `journal` skill
+when you make the choice, not at the end of the task.
 
 ## When
 
@@ -18,22 +18,24 @@ check, and the doubt is friction the next reader pays again. Journal it with the
 - A doc, comment, `AGENTS.md` rule, or the issue you were given says one thing, and the code does
   another.
 - Two parts of the code do the same thing in different ways, and you had to pick one to follow.
-- You asked the user, and the answer is not written down anywhere in the repository.
+- A skill, rule, or instruction says one thing, and the user's direction says another. Name the
+  skill or rule file; it is the thing to fix.
 
 Do not journal a question that one more file answered.
 
 ## What to capture
 
-- Each source and what it says, with file and line: "`README.md` Retries says 3 attempts;
+- Each source and what it says, with file and line: "README Retries says 3 attempts;
   `src/retry.ts:14` sets `MAX_RETRIES = 5`".
 - The readings, the one you acted on, and why. If the user decided, say so.
-- Which source is out of date, when `git log` or blame shows it; otherwise `cause: "unknown"`.
+- Which source is out of date, when the history shows it.
 
 ## Improvements to consider
 
-Recommendations are required here: fix the stale doc or comment, rename the function, add a test
-that pins the behavior, or add an `AGENTS.md` rule.
+Fix the stale doc or comment, rename the thing, add a test that pins the behavior, or add an
+`AGENTS.md` rule.
 
 Choosing a reading is not a reason to stop. Act on the safer reading, or ask first when the
 readings lead to changes that are hard to undo, and journal either way. A user or reviewer telling
-you that you got it wrong is `journal-correction`.
+you that you got it wrong is `journal-correction`. A question you had to ask is
+`journal-asked-human`.

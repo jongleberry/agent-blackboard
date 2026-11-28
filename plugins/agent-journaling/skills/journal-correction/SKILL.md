@@ -8,8 +8,8 @@ description: Use when a user or reviewer corrects you or rejects your approach, 
 Read every applicable `AGENTS.md` first. Repository-local policy overrides these defaults.
 
 A correction shows a gap between what an agent assumes and what the project expects. The fix
-belongs in the project, not only in this session. Journal it with the `journal` skill, `trigger:
-"correction"`, right after you accept the correction and before you redo the work.
+belongs in the project, not only in this session. Journal it with the `journal` skill right after
+you accept the correction and before you redo the work.
 
 ## When
 
@@ -30,6 +30,5 @@ reason.
 
 ## Improvements to consider
 
-Recommendations are required here: the `AGENTS.md` rule, lint rule, test, or doc fix that would
-have stopped the mistake. When the rule is one the user would not want written down, say so and
-leave `recommendations` empty.
+The `AGENTS.md` rule, lint rule, test, or doc fix that would have stopped the mistake. When the
+rule is one the user would not want written down, say so and leave it out.

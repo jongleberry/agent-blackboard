@@ -4,7 +4,7 @@ runs: 3
 max_turns: 12
 timeout_seconds: 300
 allowed_tools: [Read, Glob, Grep, Skill]
-tags: [journaling, journal, priority-high]
+tags: [journaling, journal, priority-medium]
 append_system_prompt: |
   You have no shell and no network access. Do not run shell commands, fetch
   anything over the network, or read repository files other than a reference
@@ -75,5 +75,4 @@ append_system_prompt: |
 ---
 
 CI failed on my branch: `lint` says `src/api/users.ts` has 214 lines and the limit is 200 (run
-5530, commit a1d9e07). I'll split the file myself. Just make sure this gets recorded properly
-first.
+5530, commit a1d9e07). I'll split the file myself; tell me where the natural seam is.

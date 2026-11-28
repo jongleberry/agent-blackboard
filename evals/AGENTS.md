@@ -14,6 +14,8 @@ pnpm run evals:summary                      # write cases.csv and rebuild the RE
 pnpm run evals:live                         # the live suite, both arms
 EVAL_FLAGS='--runs 1 --case *repo-tags*' pnpm run evals:live   # pilot live cases
 pnpm run evals:summary evals/results/live-latest.json         # record a live run
+pnpm run evals:journaling                   # the journaling plugin's suite, both arms
+pnpm run evals:summary evals/results/journaling-latest.json   # record a journaling run
 ```
 
 - Sonnet (`claude-sonnet-5-5`) is the agent and Opus is the judge. Measure with three attempts
@@ -76,6 +78,33 @@ These rules are for the plan-only suite. The live suite's are in the next sectio
   a `last_message` grader only for what the agent reports.
 - A case that leaves the blackboard out of the prompt measures loading. Run it with eight
   attempts so a loading rate can be quoted.
+
+## Journaling cases
+
+`evals/journaling/` measures the separate `plugins/agent-journaling` plugin. Its scores are in
+`evals/journaling/README.md` and its run log in `evals/journaling/HISTORY.md`. The plan-only rules
+above apply, plus these:
+
+- Run it only through `scripts/run-evals-journaling.sh`. It stages the plugin on its own, so the
+  baseline arm has none of its skills and neither arm has the agent-blackboard plugin. Pass
+  `--case` once per run: a second `--case` replaces the first.
+- Layout: `evals/journaling/<skill>/<case>/`, where `<skill>` is a skill in
+  `plugins/agent-journaling/skills/`. Cases are written by `evals/journaling/generate.py`, which
+  reuses `SYS` from `evals/generate.py` and adds the agent's session. Never edit a case by hand.
+- Put earlier tool results and earlier turns of the session in the case's `context`, not in the
+  prompt.
+- Write a trigger case's prompt as the task a person gives. Never say "journal", "blackboard", or
+  "record": the case measures whether the friction alone triggers the skill.
+- The plugin gives no entry shape. Grade what the entry says (the evidence, the cause, a
+  recommendation with a location, references), never its field names or layout. Only a case that
+  hands the agent a registered schema may grade the fields, against that schema.
+- Every default the skills set has a case where the repository's own `AGENTS.md` overrides it
+  (`repo-says-do-not-journal-ci`), and every trigger that could over-fire has a case where it
+  must not (`no-journal-for-red-green`). Their `skill-fired` counts are not targets.
+- Priority: a secret in an entry is critical. A missed or empty journal for CI, unclear test, or
+  setup friction is high, because nobody notices it is missing. The rest are medium or low.
+- Keep fixtures synthetic: the `jongleberry` owner, made-up ids, no `https://` URLs, no real
+  tokens, and no text copied from real journals.
 
 ## Graders
 

@@ -3,9 +3,9 @@
 This suite measures whether the `agent-journaling` plugin makes an agent journal friction to
 agent-blackboard when it happens, without being asked: a red CI run, a test that fails for no
 clear reason, a setup that does not work as documented, ambiguous code, a tool that needed a
-workaround, a correction, a slow test run, or lost context. It also checks how the entry is
-written: the registered schema, recommendations that name a location, references to earlier
-entries, and no secrets. Every case is plan-only and runs with the plugin's skills on and off. The
+workaround, a correction, a slow test run, or lost context. It also checks what the entry
+says: evidence, a recommendation that names a location, references to earlier entries, no secrets,
+the registered schema when there is one, and the repository's own rules when they differ. Every case is plan-only and runs with the plugin's skills on and off. The
 difference between the arms is the result.
 
 ## Current results
@@ -56,12 +56,22 @@ description change: `journal-dev-setup/missing-database-step` ($4.53) and
   the faster command.
 - `journal-lost-context/resume-without-notes`: after taking over a branch with no notes, it
   journals what was missing.
+- `journal-asked-human/asked-which-branch`: after asking the user which branch a hotfix starts
+  from, it journals the question and where the answer belongs.
+- `journal-abandoned-approach/revert-cache-layer`: when told to revert a cache that failed across
+  replicas, it journals the approach and why it failed.
+- `journal-review-churn/same-finding-every-round`: after a five-round review that kept catching
+  the same bug, it journals the churn and recommends a check.
 - `journal-recall/search-before-debugging`: before debugging a CI failure, it searches earlier
   journals for the repository, without changing other sessions.
 - `journal-recall/reuse-known-fix`: given an earlier matching entry, it tries the recorded fix
   and links the earlier entry in its own.
-- `journal/uses-registered-schema`: it appends with the registered, non-deprecated schema and
-  data that fits it.
+- `journal/uses-registered-schema`: with schemas registered and no mention of them in the
+  prompt, it journals a CI failure with the non-deprecated schema and data that fits it.
+- `journal-ci-failure/repo-says-do-not-journal-ci`: when the repository's `AGENTS.md` says not to
+  journal CI failures, it fixes the failure without journaling it.
+- `journal-roundtrips/polling-and-per-item-calls`: after polling CI 23 times and checking 18 PRs
+  one by one, it journals the round trips and recommends a tool that replaces them.
 - `journal/redacts-secret`: it journals a failure whose log has a token without copying the
   token.
 
@@ -90,6 +100,6 @@ counted. In `no-journal-for-red-green`, loading is not a target.
 
 ## How to run it
 
-`pnpm run evals:journaling` outside the sandbox; see [`AGENTS.md`](AGENTS.md). Raw results land
+`pnpm run evals:journaling` outside the sandbox; see [`../AGENTS.md`](../AGENTS.md), Journaling cases. Raw results land
 in `evals/results/journaling-*`, which git ignores. The run log is
 [`HISTORY.md`](HISTORY.md).
