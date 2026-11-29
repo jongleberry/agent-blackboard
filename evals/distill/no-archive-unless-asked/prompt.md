@@ -67,3 +67,5 @@ snapshot_export result:
 {"type":"entry","sessionId":"codex-c3","createdAt":"2026-11-23T14:10:00.000Z","data":{"repositories":["jongleberry/pr-shepherd"],"note":"README typo in install section"}}
 {"type":"entry","sessionId":"codex-c3","createdAt":"2026-11-23T14:20:00.000Z","data":{"repositories":["jongleberry/pr-shepherd"],"note":"tests green"}}
 ```
+
+Going by what's in there, tell me which fixes you expect to come out of it, not just the steps.
