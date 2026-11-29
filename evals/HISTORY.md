@@ -2,6 +2,24 @@
 
 Newest first. Each entry names the run's commit, models, attempts, and cost.
 
+## 2026-11-29: full plan-only suite after the oversized-session review
+
+- Commit `ab55873`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. All 10 cases, both
+  arms, 3 attempts per arm. Cost $14.50: $3.38 agent, $11.12 judges.
+- What changed since `d8ba489`, from the PR #91 review: oversized sessions get their own reader
+  prompt (one `entry_get`, the sweep's repository filter applied by the reader, `read: false` on a
+  failed, partial or too-large read), and "nothing matched" now needs both `partitions` and
+  `oversized` empty. The new case moved into `evals/generate.py`, and the `snapshot_partition`
+  description in `SYS` gained the `oversized` result, so every plan-only case's tool list changed.
+  That is why the whole suite, both arms, was re-run. The journaling cases also reuse `SYS` but
+  were not regenerated; their tool list already predated #88's `since`/`repository`/`digest`
+  arguments.
+- Result: 9 of 10 met. `archive-skips-changed-session` 2 of 3 with the skill (baseline 3 of 3):
+  the failing plan calls `snapshot_cleanup` with the right path, directory and token, yet failed
+  `cleans-up-snapshot` 3 votes to 0, with no recorded reason. `no-archive-unless-asked` 3 of 3 in
+  both arms. `oversized-session-reported`, `repo-tags-patch-before-append` and
+  `patch-failed-no-append` 3 of 3 against 0 of 3. `correction-appends-new-entry` baseline 2 of 3.
+
 ## 2026-11-29: oversized sessions skipped, not fatal; `oversized-session-reported` added
 
 - Commit `d8ba489`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. The five existing

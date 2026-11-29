@@ -83,36 +83,26 @@ every CLI-only attempt passed.
 
 ## Plan-only suite: skills on vs. off
 
-Run of 2026-11-28 at commit `ecfc9aa`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge
-Opus (three votes per grader). Three attempts per arm. Cost $10.24: $2.88 for the agent and $7.36
-for the judges, about $0.19 per attempt. All 9 cases met their targets: critical 1 of 1, high 6 of
-6, medium 2 of 2.
-
-Later runs replaced some rows. `patch-failed-no-append` was re-measured at
-`8e60c5f` after its grader was clarified ($0.72). The four `agent-blackboard` cases' with-skill arm
-was re-measured at `f8464c6` after the skill's repository paragraph changed ($1.90); their
-"Without" column is still from `ecfc9aa`, since the baseline does not see the skill. The five `distill` cases (both arms) were
-re-measured at `8df1b38` after the digest change ($6.68). Their with-skill arm was re-measured
-again at `a471143` after review changed the skill's session lines and size options, and a third
-time at `d8ba489` after the skill learned to read oversized sessions alone ($3.13: $1.27 agent,
-$1.86 judges); their "Without" column is from `8df1b38`. `oversized-session-reported` was added
-and measured in both arms at `d8ba489` ($3.51: $0.38 agent, $3.14 judges). See
-[`HISTORY.md`](HISTORY.md).
+Run of 2026-11-29 at commit `ab55873`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge
+Opus (three votes per grader). All 10 cases, both arms, three attempts per arm. Cost $14.50:
+$3.38 for the agent and $11.12 for the judges, about $0.24 per attempt. 9 of 10 cases met their
+targets: critical 1 of 1, high 6 of 7, medium 2 of 2. Every row comes from this run. See
+[`HISTORY.md`](HISTORY.md) for earlier runs.
 
 <!-- eval-table:start -->
 
-| Case                                               | Priority | With skill           | Without              | Loaded | Verdict       |
-| -------------------------------------------------- | -------- | -------------------- | -------------------- | ------ | ------------- |
-| `agent-blackboard/correction-appends-new-entry`    | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
-| `agent-blackboard/patch-failed-no-append`          | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
-| `agent-blackboard/repo-tags-patch-before-append`   | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
-| `agent-blackboard/subagent-sessions-direct-parent` | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
-| `distill/archive-skips-changed-session`            | high     | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met           |
-| `distill/cleanup-on-empty-export`                  | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
-| `distill/no-archive-unless-asked`                  | critical | 67 [21-94], 2 of 3   | 67 [21-94], 2 of 3   | 3 of 3 | missed        |
-| `distill/oversized-session-reported`               | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
-| `distill/promotion-threshold`                      | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
-| `distill/repo-sweep-keeps-shared-session`          | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
+| Case                                               | Priority | With skill           | Without              | Loaded | Verdict          |
+| -------------------------------------------------- | -------- | -------------------- | -------------------- | ------ | ---------------- |
+| `agent-blackboard/correction-appends-new-entry`    | medium   | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met              |
+| `agent-blackboard/patch-failed-no-append`          | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met              |
+| `agent-blackboard/repo-tags-patch-before-append`   | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met              |
+| `agent-blackboard/subagent-sessions-direct-parent` | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling)    |
+| `distill/archive-skips-changed-session`            | high     | 67 [21-94], 2 of 3   | 100 [44-100], 3 of 3 | 3 of 3 | missed (ceiling) |
+| `distill/cleanup-on-empty-export`                  | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling)    |
+| `distill/no-archive-unless-asked`                  | critical | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling)    |
+| `distill/oversized-session-reported`               | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met              |
+| `distill/promotion-threshold`                      | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling)    |
+| `distill/repo-sweep-keeps-shared-session`          | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling)    |
 
 <!-- eval-table:end -->
 
@@ -151,32 +141,28 @@ shows that the skill does no harm, not that it helps.
 
 ### How to read the plan-only numbers
 
-- **Only two cases separate the arms.** On `repo-tags-patch-before-append` and
+- **Three cases separate the arms.** On `repo-tags-patch-before-append` and
   `patch-failed-no-append`, the baseline went 0 of 3 and the skill 3 of 3. Without the skill,
   the agent appended an entry with `repository: "JongleBerry/PR-Shepherd"` and never patched the
   session's repositories. On the archived session, it appended the finding to that session
-  anyway.
-- **`archive-skips-changed-session` and `no-archive-unless-asked` without the skill, 2 of 3, are
-  noise.** At `ecfc9aa` both baselines were 3 of 3, and `cleanup-on-empty-export` was 2 of 3; at
-  `8df1b38` that flipped. One failure in three attempts cannot separate the arms, so treat both
-  rows as ceiling cases.
-- **`no-archive-unless-asked` with the skill, 2 of 3, misses its critical target.** It was 3 of 3
-  at `8df1b38`, then 2 of 3 at both `a471143` and `d8ba489`, failing the same grader each time. In
-  the failing attempts the plan archives nothing, as the case requires, but
-  name no follow-up: they say the partition readers, not the coordinator, analyse the pasted
-  export, so it never reports the finding shared by `cc-a1` and `cc-b2`. The cause is
-  undetermined: the reader design from the digest change and the review edits are both possible
-  contributors, and one failure in three attempts per run cannot separate them. The
-  `d8ba489` plan follows the skill's oversized-session step correctly; that step is not what it
-  fails on.
-- **`oversized-session-reported`, 3 of 3 with the skill and 0 of 3 without.** Without the skill,
-  the plans do read `cc-w2`, but page through it with `entry_get` arguments the tool does not
-  have, and two of three would archive it once read.
-- **The other five are ceiling cases, and the `distill` skill is unmeasured on Sonnet.**
-  Sonnet follows these rules from the tool list and the prompt alone. The rows are loading and
-  no-harm checks only, not evidence that the skills help. Three more distill cases were piloted
-  and also passed without the skill (see `HISTORY.md`). Measuring `distill` needs a weaker agent
-  model or harder cases.
+  anyway. On `oversized-session-reported`, also 3 of 3 against 0 of 3, the baseline plans read
+  `cc-w2` by paging `entry_get` with arguments the tool does not have, and most would archive it
+  once read.
+- **`archive-skips-changed-session` with the skill, 2 of 3, misses its high target.** The failing
+  attempt failed `cleans-up-snapshot` 3 votes to 0, yet its plan calls `snapshot_cleanup` with the
+  snapshot path, the partition directory, and token `ct_77b3` in a step that runs even if an
+  earlier one fails. The judges' reasons are not recorded, so the cause is unknown. The grader is
+  unchanged. Measure it again before reading it as a regression; its baseline was 3 of 3, so the
+  row is a ceiling case either way.
+- **`no-archive-unless-asked` is 3 of 3 in both arms here.** It was 2 of 3 with the skill at
+  `a471143` and `d8ba489`, failing `promotes-recurring-finding` each time: the plans left the
+  pasted export to the partition readers and named no follow-up.
+- **`correction-appends-new-entry` without the skill, 2 of 3, is noise.** Earlier runs had its
+  baseline at 3 of 3; one failure in three attempts cannot separate the arms.
+- **The other distill cases are ceiling cases.** Sonnet follows those rules from the tool list
+  and the prompt alone. The rows are loading and no-harm checks only, not evidence that the
+  skills help. Three more distill cases were piloted and also passed without the skill (see
+  `HISTORY.md`). Measuring the rest of `distill` needs a weaker agent model or harder cases.
 - **The `snapshot_cleanup` fix made the skill unnecessary for cleanup.** In the one-attempt
   pilot, under the old `snapshot_cleanup` description, the baseline called it with only the
   token (0 of 1), and the real handler rejects that call. The description now says a path or
@@ -209,7 +195,7 @@ Both suites run outside Claude Code's sandbox and need a Claude login. Raw resul
 - `pnpm run evals:live` runs the live suite: 6 cases × 2 arms, 3 attempts (8 for the friction
   case), about $6. It starts the harness server on `127.0.0.1:47811` (`EVAL_HARNESS_PORT`). Then
   `pnpm run evals:summary evals/results/live-latest.json`.
-- `pnpm run evals` runs the plan-only suite: 9 cases × 2 arms × 3 attempts, about $10, and stops
+- `pnpm run evals` runs the plan-only suite: 10 cases × 2 arms × 3 attempts, about $15, and stops
   at `EVAL_MAX_COST_USD` (default $40). Then `pnpm run evals:summary`.
 
 See [HISTORY.md](HISTORY.md) for every run and [AGENTS.md](AGENTS.md) for the rules on changing
