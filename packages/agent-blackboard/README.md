@@ -3,7 +3,7 @@
 Client library, CLI, and MCP server for [agent-blackboard](https://github.com/jongleberry/agent-blackboard).
 Requires Node 24+ and talks to a separately deployed HTTP service over `fetch`.
 
-See the complete [TypeScript API reference](https://github.com/jongleberry/agent-blackboard/blob/master/docs/typescript-api.md)
+See the complete [TypeScript API reference](https://github.com/jongleberry/agent-blackboard/blob/main/docs/typescript-api.md)
 for the supported public surface and tooling integration details.
 
 ```sh
