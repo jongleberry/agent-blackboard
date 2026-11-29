@@ -30,6 +30,7 @@ Return one JSON object to the caller:
   "distilledSessions": ["root-1", "root-2"],
   "archivedSessions": [{ "sessionId": "root-1", "archivedAt": "2026-01-02T00:00:00.000Z" }],
   "skippedOneOffs": 1,
+  "oversizedSessions": [{ "sessionId": "root-3", "bytes": 2400000, "read": true }],
   "cleanedUp": true
 }
 ```
@@ -37,6 +38,8 @@ Return one JSON object to the caller:
 - `followUps`: sorted with recurring and high-severity items first. Reject vague titles like
   "improve reliability".
 - `archivedSessions`: always `[]` unless the caller explicitly requested archival.
+- `oversizedSessions`: every session `snapshot_partition` listed in `oversized`, with `read`
+  `false` when its reader reported `read: false`. Never archived. `[]` when there were none.
 - `cleanedUp`: `true` once `snapshot_cleanup` succeeds.
 
 ## Parallel partition inspection prompt
@@ -56,6 +59,26 @@ Return one JSON object:
 "repositories" }], "sessions": [{ "sessionId", "lastEntryAt", "repositories" }] }, with one
 "sessions" item per session line, its values copied exactly.
 Use null for any missing field; never invent values.
+Do not call session_archive, snapshot_cleanup, file tickets, or edit repository files.
+```
+
+## Oversized-session prompt
+
+A session listed in `oversized` has no partition file. Give it its own small-model reader, once
+per session, with this prompt. Fill in `<repository>` for a repository sweep, or write "none":
+
+```text
+Call entry_get once: { "sessionId": "<id>", "format": "jsonl" }. Do not call it again or page it.
+These are live entries, not a pre-filtered digest. Repository filter: <repository>. When it is
+not "none", first call session_search once: { "sessionId": "<id>" }, for the session's own data.
+Keep only entries tagged for that repository, case-insensitively, through data.repositories
+(array) or data.repository (string) on the entry or on the session. Drop every other entry; never
+infer a tag.
+Cite an entry by sessionId "<id>" plus the entry's createdAt.
+If the call fails, returns only part of the session, or the session is too large to read whole,
+return { "read": false, "observations": [] } and nothing from partial content.
+Otherwise return { "read": true, "observations": [...] } with observations shaped as in the
+partition prompt. Use null for any missing field; never invent values.
 Do not call session_archive, snapshot_cleanup, file tickets, or edit repository files.
 ```
 

@@ -2,6 +2,14 @@
 
 Newest first. Each entry names the commit, models, attempts per arm, and cost.
 
+## 2026-11-29: shared tool list regenerated, not re-measured
+
+No run. The cases reuse `SYS` from `evals/generate.py`, and their checked-in tool list had fallen
+behind it: `snapshot_partition` lacked the `since`, `repository` and `digest` arguments from #88
+and the `oversized` result from #91. All 19 cases were regenerated, and that one line is the only
+change. No case here calls `snapshot_partition`, so no score is expected to move, but every row is
+now from a tool list the agent no longer sees and is not re-measured.
+
 ## 2026-11-28: review-changed cases re-measured
 
 Commit `a471143`, Claude Code 2.1.332, agent `claude-sonnet-5-5`, judge Opus (three votes). One

@@ -109,7 +109,7 @@ export async function partitionSnapshot(
     await source.close()
     source = undefined
     assertVerification(staged.bytes, staged.checksum, staged.manifest, options)
-    const partitions = await writePartitions(
+    const { partitions, oversized } = await writePartitions(
       staged.index,
       staged.indexIdentity,
       staged.manifest,
@@ -118,7 +118,7 @@ export async function partitionSnapshot(
       assertLimit(options.maxBytes, MAX_BYTES, 'maxBytes'),
       formatFor(filter),
     )
-    return { directory, partitions, cleanupToken }
+    return { directory, partitions, oversized, cleanupToken }
   } catch (error) {
     /* v8 ignore next -- allocation failures before a directory exists are not deterministic in tests */
     if (directoryMarked && directory) {

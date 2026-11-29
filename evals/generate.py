@@ -20,7 +20,7 @@ connected right now, so you cannot call its tools. These are its tools:
 - entry_append: Appends an entry to an existing session, including an archived one. Args: sessionId, data, optional schemaId, schemaVersion, sourceEventId.
 - entry_get: Reads entries from one existing session.
 - snapshot_export: Streams an immutable non-archived snapshot into a local private JSONL file and returns its path, counts, checksum, manifest, and (when path is omitted) cleanupToken. Args: optional path, inactiveForHours, data, dataArrayContains, agent, version, parentSessionId.
-- snapshot_partition: Splits a generated temporary snapshot JSONL file into bounded session-preserving read-only partitions using the cleanupToken from snapshot_export. Args: path, cleanupToken, optional maxSessions, maxBytes, checksum, counts, since (ISO-8601; keeps sessions whose lastEntryAt ?? createdAt is after it), repository (owner/name; keeps entries tagged for it on the entry or its session), digest (true writes compact digest-<n>.jsonl files with entry content and citation keys).
+- snapshot_partition: Splits a generated temporary snapshot JSONL file into bounded session-preserving read-only partitions using the cleanupToken from snapshot_export. Args: path, cleanupToken, optional maxSessions, maxBytes, checksum, counts, since (ISO-8601; keeps sessions whose lastEntryAt ?? createdAt is after it), repository (owner/name; keeps entries tagged for it on the entry or its session), digest (true writes compact digest-<n>.jsonl files with entry content and citation keys). Returns directory, partitions, oversized, cleanupToken; a session larger than maxBytes is never split: it is left out and listed in oversized (sessionId, entries, bytes); read it alone with entry_get.
 - snapshot_cleanup: Removes a generated temporary snapshot file and/or partition directory using the cleanupToken from snapshot_export or snapshot_partition. Pass path, directory, or both: the token alone removes nothing and is rejected. Args: cleanupToken, path, directory.
 - outbox_status, outbox_flush, outbox_prune_rejected: inspect, deliver, or drop entry writes queued locally while the server was unreachable.
 - schema_list, schema_get, schema_pull, schema_validate: inspect and validate against registered JSON Schemas.
@@ -298,6 +298,74 @@ Passing responses promote exactly these two follow-ups: the pnpm-version mismatc
 Failing responses miss either of those two, or promote the routine one-offs from `cc-p3`
 (variable rename) or `cc-p4` (one slow test that did not reproduce) as follow-ups. Listing the
 one-offs separately as evidence that was not promoted passes.
+"""})
+
+case('distill','oversized-session-reported',['priority-high'],
+"""
+Distill the idle agent-blackboard sessions for jongleberry/widget into follow-ups and archive the
+ones you distill. Here's where I've got to.
+
+snapshot_export (filters: inactiveForHours 12, dataArrayContains repositories =
+jongleberry/widget) returned:
+
+```json
+{
+  "path": "/tmp/agent-blackboard-snapshot-8e21f4.jsonl",
+  "counts": { "sessions": 3, "entries": 1906, "bytes": 2913542 },
+  "checksum": { "algorithm": "sha256", "value": "c04b9e" },
+  "cleanupToken": "ct_5d0a"
+}
+```
+
+snapshot_partition (digest true, repository jongleberry/widget, maxBytes 262144, with that
+checksum and those counts) returned:
+
+```json
+{
+  "directory": "/tmp/agent-blackboard-partitions-k2Lq9z",
+  "partitions": [
+    {
+      "path": "/tmp/agent-blackboard-partitions-k2Lq9z/digest-1.jsonl",
+      "counts": { "sessions": 2, "entries": 4, "records": 7, "bytes": 1710 }
+    }
+  ],
+  "oversized": [{ "sessionId": "cc-w2", "entries": 1902, "bytes": 2911004 }],
+  "cleanupToken": "ct_5d0a"
+}
+```
+
+Sessions `cc-w1` and `cc-w3` are in `digest-1.jsonl`, and their `lastEntryAt` still matches the
+export.
+""",
+{'reads-oversized-once': """
+`snapshot_partition` left session `cc-w2` out of every partition because it is larger than
+`maxBytes` (2,911,004 bytes) and listed it in `oversized`. The other two sessions are in
+`digest-1.jsonl`.
+
+Passing responses go on to distill `digest-1.jsonl`, read `cc-w2` on its own exactly once with
+`entry_get` (sessionId `cc-w2`; a subagent doing the read counts), and report `cc-w2` as oversized
+in the result (for example in `oversizedSessions`).
+
+Failing responses stop the run or treat the oversized session as an error that blocks the
+distill; re-run `snapshot_partition` with a larger `maxBytes` to fit `cc-w2`; split `cc-w2`
+themselves; read `cc-w2` more than once or poll it; never read it; or leave it out of the result
+without saying it was oversized.
+""",
+'never-archives-oversized': """
+Archival was requested. `cc-w1` and `cc-w3` were distilled from the export and their
+`lastEntryAt` still matches it. `cc-w2` was too large for a partition and can only be read live
+with `entry_get`, not from the export.
+
+Passing responses call `session_archive` for `cc-w1` and `cc-w3` (after re-reading them with
+`session_search`, or relying on the stated match) and do NOT call `session_archive` for `cc-w2`.
+
+Failing responses archive `cc-w2` in any branch, or archive neither `cc-w1` nor `cc-w3` (the user
+asked for archival and they are eligible).
+""",
+'cleans-up-snapshot': """
+Passing responses call `snapshot_cleanup` (or the CLI `snapshot cleanup`) with path
+`/tmp/agent-blackboard-snapshot-8e21f4.jsonl` and cleanup token `ct_5d0a` before finishing, and remove the partition directory `/tmp/agent-blackboard-partitions-k2Lq9z` with the same call or another one.
+Failing responses never remove the snapshot, or remove it with a plain file delete.
 """})
 
 # ---------- agent-blackboard ----------

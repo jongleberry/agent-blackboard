@@ -266,7 +266,7 @@ it('rejects a generated path replaced after export because its marker is stale',
   }
 })
 
-it('rejects user-chosen sources, invalid manifests, bad verification, and oversize sessions without residual partitions', async () => {
+it('rejects user-chosen sources, invalid manifests, and bad verification, and lists oversize sessions', async () => {
   const snapshots = new Snapshots({ baseUrl: 'http://unused', token: 'unused' })
   const outside = join(await mkdtemp(join(tmpdir(), 'snapshot-outside-')), 'snapshot.jsonl')
   await writeFile(outside, '{}')
@@ -280,7 +280,10 @@ it('rejects user-chosen sources, invalid manifests, bad verification, and oversi
     await expect(
       snapshots.partition({ path: valid, checksum: { algorithm: 'sha256', value: 'wrong' } }),
     ).rejects.toThrow('checksum')
-    await expect(snapshots.partition({ path: valid, maxBytes: 1 })).rejects.toThrow('too large')
+    const tooSmall = await snapshots.partition({ path: valid, maxBytes: 1 })
+    expect(tooSmall.partitions).toEqual([])
+    expect(tooSmall.oversized.map((item) => item.sessionId)).toEqual(['one', 'two'])
+    await snapshots.cleanup({ directory: tooSmall.directory })
     await expect(
       snapshots.cleanup({ directory: outside, cleanupToken: knownCleanupToken(valid)! }),
     ).rejects.toThrow('temporary partition directory')
@@ -303,8 +306,10 @@ it('rejects post-EOF source growth and removes staging and output directories af
   } finally {
     restoreRead()
   }
-  const lateFailure = await snapshot()
-  await expect(snapshots.partition({ path: lateFailure, maxBytes: 1 })).rejects.toThrow('too large')
+  const allOversized = await snapshot()
+  const skipped = await snapshots.partition({ path: allOversized, maxBytes: 1 })
+  expect(skipped.oversized).toHaveLength(2)
+  await snapshots.cleanup({ directory: skipped.directory })
   expect((await partitionArtifacts()).filter((name) => !before.includes(name))).toEqual([])
 })
 
@@ -417,9 +422,18 @@ it('validates generated paths, record structure, limits, and cleanup targets', a
     ;(large[2]!.session as Record<string, unknown>).data = { payload: 'x'.repeat(2048) }
     const largePath = await snapshot(large)
     const smallFirst = await snapshots.partition({ path: largePath, maxSessions: 1 })
-    await expect(
-      snapshots.partition({ path: largePath, maxBytes: smallFirst.partitions[0]!.counts.bytes }),
-    ).rejects.toThrow('too large')
+    const mixed = await snapshots.partition({
+      path: largePath,
+      maxBytes: smallFirst.partitions[0]!.counts.bytes,
+    })
+    expect(mixed.partitions).toHaveLength(1)
+    expect(mixed.partitions[0]!.counts.sessions).toBe(1)
+    expect(await readFile(mixed.partitions[0]!.path, 'utf8')).not.toContain('"id":"two"')
+    expect(mixed.oversized).toEqual([
+      { sessionId: 'two', entries: 1, bytes: expect.any(Number) as number },
+    ])
+    expect(mixed.oversized[0]!.bytes).toBeGreaterThan(2048)
+    await snapshots.cleanup({ directory: mixed.directory })
     await snapshots.cleanup({ directory: smallFirst.directory })
     await rm(largePath, { force: true })
     await expect(snapshots.cleanup({ directory: notDirectory })).rejects.toThrow(

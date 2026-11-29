@@ -18,7 +18,9 @@ the judges. Ten rows come from a re-measure at `a471143` after review changed si
 `polling-and-per-item-calls`, and `repo-sets-journal-session`. Four were run with the skills only, so their "Without" column is
 from the earlier run: `search-before-debugging`, `no-entry-without-friction`,
 `uses-registered-schema`, and `redacts-secret` (six attempts; its "Without" is from `a1b931b`).
-The other nine rows were measured on the earlier skill text. See [`HISTORY.md`](HISTORY.md).
+The other nine rows were measured on the earlier skill text. Since then, every case's tool list
+was regenerated to match the shared `SYS` (only the `snapshot_partition` line changed), and no
+row has been re-measured on it. See [`HISTORY.md`](HISTORY.md).
 
 <!-- eval-table:start -->
 

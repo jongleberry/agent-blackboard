@@ -46,7 +46,10 @@ session-preserving read-only partition files:
 
 `path` and `cleanupToken` are required; `maxSessions`, `maxBytes`, `checksum`, `counts`, `since`,
 `repository`, and `digest` are optional. Enforces the same generated-path and ownership checks as `agent-blackboard snapshot partition`,
-returning `{ "directory", "partitions", "cleanupToken" }`.
+returning `{ "directory", "partitions", "oversized", "cleanupToken" }`. A session larger than
+`maxBytes` on its own is never split: it is left out of every partition and listed in `oversized`
+as `{ "sessionId", "entries", "bytes" }` (`bytes` is its size in the partition format), so one
+large session no longer fails the whole snapshot. Read such a session alone with `entry_get`.
 
 Opt-in filters run client-side, so they work against any server and change nothing in the
 `GET /snapshot` query: `since` (ISO-8601) keeps sessions whose `lastEntryAt ?? createdAt` is

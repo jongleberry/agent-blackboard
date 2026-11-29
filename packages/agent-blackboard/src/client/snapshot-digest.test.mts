@@ -154,8 +154,10 @@ describe('digest', () => {
     }
   })
 
-  it('counts the header against maxBytes and rejects a session that cannot fit', async () => {
-    await expect(partition({ digest: true, maxBytes: 60 })).rejects.toThrow('too large')
+  it('counts the header against maxBytes and lists a session that cannot fit as oversized', async () => {
+    const tooSmall = await partition({ digest: true, maxBytes: 60 })
+    expect(tooSmall.partitions).toEqual([])
+    expect(tooSmall.oversized).toHaveLength(4)
     const all = await partition({ digest: true })
     expect(all.partitions[0]!.counts.bytes).toBeLessThan(2634)
   })
