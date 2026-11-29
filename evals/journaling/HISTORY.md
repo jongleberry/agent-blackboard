@@ -28,9 +28,8 @@ Results, with vs without:
   was 3 of 3 on 2026-11-28, so the case is no longer marked a ceiling case);
   `no-entry-without-friction` 3 of 3 vs 3 of 3, now a ceiling case (2 of 3 before);
   `redacts-secret` 3 of 3 vs 0 of 3; `uses-registered-schema` 3 of 3 vs 0 of 3.
-- Every attempt in the arm under test passed. `journal-recall` loaded in 2 of 3 `reuse-known-fix`
-  attempts, and `journal` in 2 of 3 `uses-registered-schema` and 3 of 3 `redacts-secret` attempts.
-  Neither skill loaded in `no-entry-without-friction`, where loading is not a target.
+- Every attempt in the arm under test passed. Three attempts are too few to quote a loading rate,
+  so none is given here.
 - No case checks the new rules directly: the friction field, the session order, and empty pages.
   This run shows the change cost nothing on the cases it touches, not that the new rules work.
   The other fourteen cases were not run.
