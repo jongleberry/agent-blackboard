@@ -59,8 +59,11 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
    `repositories`) each followed
    by that session's entries (`createdAt`, `data`). Cite an entry by its session line's `sessionId`
    plus the entry's `createdAt`.
-   If it fails because one session is too large for one partition, report that session's id and
-   stop (cleanup still runs); do not raise `maxBytes` past what a small model can read.
+   A session too large for one partition is never split or included: the response lists it in
+   `oversized` (`sessionId`, `entries`, `bytes`) and partitions the rest. Do not raise `maxBytes`
+   past what a small model can read. For each oversized session, dispatch one more small-model
+   reader that reads it once with `entry_get({ "sessionId": "<id>", "format": "jsonl" })`, with the
+   same prompt; report it in `oversizedSessions`, and never archive it in this run.
    Untagged entries are dropped for a repository sweep (tags are never inferred), and an empty
    `partitions` list means nothing matched. Record `directory` from the response so cleanup removes
    both the snapshot and the partition directory.
@@ -95,6 +98,7 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
      and leave it out of `archivedSessions`. Record `archivedAt` for each archived session.
    - In a repository-scoped sweep, do **not** archive a session whose `data.repositories` lists
      other repositories that were not part of this sweep.
+   - Never archive an oversized session: it was read live, not from the export.
 
 6. **Always clean up snapshot artifacts.**
    Call `snapshot_cleanup` before returning, even if zero sessions matched or an earlier step

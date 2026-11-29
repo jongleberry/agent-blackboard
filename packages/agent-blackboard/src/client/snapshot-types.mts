@@ -92,9 +92,19 @@ export interface SnapshotPartition {
   manifest: SnapshotManifest
 }
 
+/** A session left out of every partition because it alone exceeds `maxBytes`. */
+export interface SnapshotOversizedSession {
+  sessionId: string
+  entries: number
+  /** The session's size in the partition format, without the partition header and trailer. */
+  bytes: number
+}
+
 export interface SnapshotPartitionResult {
   directory: string
   partitions: SnapshotPartition[]
+  /** Sessions too large for one partition, never split; read one alone with `entry_get`. */
+  oversized: SnapshotOversizedSession[]
   /** Capability required to clean up this generated partition directory. */
   cleanupToken: string
 }

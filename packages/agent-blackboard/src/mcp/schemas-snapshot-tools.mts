@@ -31,7 +31,7 @@ export const SNAPSHOT_TOOLS: Tool[] = [
   {
     name: 'snapshot_partition',
     description:
-      'Splits a generated temporary snapshot JSONL file into bounded session-preserving read-only partitions using the cleanupToken from snapshot_export.',
+      'Splits a generated temporary snapshot JSONL file into bounded session-preserving read-only partitions using the cleanupToken from snapshot_export. A session larger than maxBytes is never split: it is left out and listed in oversized (sessionId, entries, bytes); read it alone with entry_get.',
     inputSchema: {
       type: 'object',
       properties: {

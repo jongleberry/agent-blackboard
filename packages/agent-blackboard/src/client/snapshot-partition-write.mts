@@ -13,7 +13,11 @@ import { readLines, writeAll } from './snapshot-partition-io.mjs'
 import { assertDirectoryIdentity, captureDirectoryIdentity } from './snapshot-artifact-removal.mjs'
 import { formatFor, type PartitionFormat } from './snapshot-digest.mjs'
 import { assertExactFile, assertStagedBlockPath, copyBlock } from './snapshot-partition-copy.mjs'
-import type { SnapshotManifest, SnapshotPartition } from './snapshot-types.mjs'
+import type {
+  SnapshotManifest,
+  SnapshotOversizedSession,
+  SnapshotPartition,
+} from './snapshot-types.mjs'
 
 type PartitionFileStats = {
   isFile(): boolean
@@ -36,7 +40,8 @@ export function assertPartitionFile(
     throw new Error(message)
 }
 
-/** Replays private staged groups into bounded, immutable partition files. */
+/** Replays staged groups into bounded, immutable partition files. A session too large for one
+ *  partition is never split: it is left out and listed in `oversized`. */
 export async function writePartitions(
   index: string,
   indexIdentity: { dev: string; ino: string; size: string },
@@ -45,8 +50,9 @@ export async function writePartitions(
   maxSessions: number,
   maxBytes: number,
   format: PartitionFormat = formatFor(undefined),
-): Promise<SnapshotPartition[]> {
+): Promise<{ partitions: SnapshotPartition[]; oversized: SnapshotOversizedSession[] }> {
   const partitions: SnapshotPartition[] = []
+  const oversized: SnapshotOversizedSession[] = []
   const stageDirectory = dirname(index)
   const stageIdentity = await captureDirectoryIdentity(stageDirectory, 'staging directory')
   const outputIdentity = await captureDirectoryIdentity(directory, 'output directory')
@@ -157,20 +163,17 @@ export async function writePartitions(
       await assertStage()
       const block = JSON.parse(sourceLine) as SnapshotBlock
       assertStagedBlockPath(block, index)
+      if (headerBytes.byteLength + block.bytes + Buffer.byteLength(terminalFor(block)) > maxBytes) {
+        oversized.push({ sessionId: block.sessionId, entries: block.entries, bytes: block.bytes })
+        continue
+      }
       if (active && active.block.sessions + block.sessions > maxSessions) await finish()
-      let candidate = {
-        ...block,
+      const candidate = {
         sessions: (active?.block.sessions ?? 0) + block.sessions,
         entries: (active?.block.entries ?? 0) + block.entries,
       }
-      let terminalBytes = Buffer.byteLength(terminalFor(candidate))
-      if (active && active.block.bytes + block.bytes + terminalBytes > maxBytes) {
-        await finish()
-        candidate = { ...block }
-        terminalBytes = Buffer.byteLength(terminalFor(candidate))
-      }
-      if (headerBytes.byteLength + block.bytes + terminalBytes > maxBytes)
-        throw new Error(`snapshot session ${block.sessionId} is too large for one partition`)
+      const terminalBytes = Buffer.byteLength(terminalFor(candidate))
+      if (active && active.block.bytes + block.bytes + terminalBytes > maxBytes) await finish()
       const target = active ?? (await start())
       target.block.sessions += block.sessions
       target.block.entries += block.entries
@@ -187,7 +190,7 @@ export async function writePartitions(
     await finish()
     await assertStage()
     await assertOutput()
-    return partitions
+    return { partitions, oversized }
   } finally {
     await indexFile.close()
     /* v8 ignore next -- best-effort closure must not mask an assembly failure */

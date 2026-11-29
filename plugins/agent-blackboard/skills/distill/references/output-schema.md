@@ -30,6 +30,7 @@ Return one JSON object to the caller:
   "distilledSessions": ["root-1", "root-2"],
   "archivedSessions": [{ "sessionId": "root-1", "archivedAt": "2026-01-02T00:00:00.000Z" }],
   "skippedOneOffs": 1,
+  "oversizedSessions": [{ "sessionId": "root-3", "bytes": 2400000, "read": true }],
   "cleanedUp": true
 }
 ```
@@ -37,6 +38,8 @@ Return one JSON object to the caller:
 - `followUps`: sorted with recurring and high-severity items first. Reject vague titles like
   "improve reliability".
 - `archivedSessions`: always `[]` unless the caller explicitly requested archival.
+- `oversizedSessions`: every session `snapshot_partition` listed in `oversized`, with `read`
+  `false` when its one `entry_get` read failed. Never archived. `[]` when there were none.
 - `cleanedUp`: `true` once `snapshot_cleanup` succeeds.
 
 ## Parallel partition inspection prompt
