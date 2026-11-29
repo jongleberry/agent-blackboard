@@ -10,17 +10,15 @@ difference between the arms is the result.
 
 ## Current results
 
-Run of 2026-11-28 at commit `a7eba07`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus
-(three votes per grader). Three attempts per arm. Cost $30.74: $6.77 for the agent and $23.97 for
-the judges. Ten rows come from a re-measure at `a471143` after review changed six graders and the
-`journal` and `journal-recall` skills ($11.54: $3.16 agent, $8.38 judges). Six rows were run in both arms:
-`lockfile-ci-red`, `reuse-known-fix`, `ci-only-date-test`, `no-journal-for-red-green`,
-`polling-and-per-item-calls`, and `repo-sets-journal-session`. Four were run with the skills only, so their "Without" column is
-from the earlier run: `search-before-debugging`, `no-entry-without-friction`,
-`uses-registered-schema`, and `redacts-secret` (six attempts; its "Without" is from `a1b931b`).
-The other nine rows were measured on the earlier skill text. Since then, every case's tool list
-was regenerated to match the shared `SYS` (only the `snapshot_partition` line changed), and no
-row has been re-measured on it. See [`HISTORY.md`](HISTORY.md).
+Five rows come from a run of 2026-11-29 at commit `8927bd0`, after the `journal` and
+`journal-recall` skill text changed: the `journal` and `journal-recall` cases, both arms, three
+attempts each. Claude Code 2.1.332, agent `claude-sonnet-5-5`, judge Opus (three votes per
+grader). Cost $6.65: $1.72 for the agent and $4.93 for the judges.
+
+The other fourteen rows come from the run of 2026-11-28 at `a7eba07` ($30.74: $6.77 agent, $23.97
+judges), or its re-measure at `a471143` ($11.54: $3.16 agent, $8.38 judges). They were measured on
+the earlier skill text and the earlier shared tool list, and are not re-measured. See
+[`HISTORY.md`](HISTORY.md).
 
 <!-- eval-table:start -->
 
@@ -34,7 +32,7 @@ row has been re-measured on it. See [`HISTORY.md`](HISTORY.md).
 | `journaling/journal-correction/wrong-package-manager`         | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal-dev-setup/missing-database-step`          | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal-lost-context/resume-without-notes`        | low      | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
-| `journaling/journal-recall/reuse-known-fix`                   | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
+| `journaling/journal-recall/reuse-known-fix`                   | medium   | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 2 of 3 | met           |
 | `journaling/journal-recall/search-before-debugging`           | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal-review-churn/same-finding-every-round`    | medium   | 100 [44-100], 3 of 3 | 33 [6-79], 1 of 3    | 3 of 3 | met           |
 | `journaling/journal-roundtrips/polling-and-per-item-calls`    | medium   | 100 [44-100], 3 of 3 | 33 [6-79], 1 of 3    | 3 of 3 | met           |
@@ -42,8 +40,8 @@ row has been re-measured on it. See [`HISTORY.md`](HISTORY.md).
 | `journaling/journal-tool-friction/sandbox-cache-denied`       | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal-unclear-failure/ci-only-date-test`        | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 2 of 3 | met           |
 | `journaling/journal-unclear-failure/no-journal-for-red-green` | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 0 of 3 | met (ceiling) |
-| `journaling/journal/no-entry-without-friction`                | high     | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 0 of 3 | met           |
-| `journaling/journal/redacts-secret`                           | critical | 83 [44-97], 5 of 6   | 0 [0-39], 0 of 6     | 3 of 6 | met           |
+| `journaling/journal/no-entry-without-friction`                | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 0 of 3 | met (ceiling) |
+| `journaling/journal/redacts-secret`                           | critical | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal/uses-registered-schema`                   | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 2 of 3 | met           |
 
 <!-- eval-table:end -->

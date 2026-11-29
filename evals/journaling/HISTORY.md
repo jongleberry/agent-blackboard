@@ -2,6 +2,39 @@
 
 Newest first. Each entry names the commit, models, attempts per arm, and cost.
 
+## 2026-11-29: recall and journal skill fixes, targeted re-measure
+
+Commit `8927bd0`, Claude Code 2.1.332, agent `claude-sonnet-5-5`, judge Opus (three votes). The
+`journal` and `journal-recall` cases, both arms, three attempts. Cost $6.65: $1.72 agent, $4.93
+judges.
+
+Changes, from an end-to-end run of the plugin in Claude Code and Codex against a deployed server:
+
+- `journal-recall` no longer names `snapshot_archive`, which is not an agent-blackboard tool. Its
+  read-only rule now covers the search only, because Codex read it as forbidding archival for the
+  whole task.
+- `journal-recall` says `session_search` filters only session fields and lists sessions oldest
+  first, and that a page can be empty while `nextCursor` is set. The end-to-end run needed three
+  pages, two of them empty, to reach a recent session.
+- `journal` puts the friction name in a top-level `friction` field unless a schema or the
+  repository says otherwise. Claude and Codex had used `friction` and `kind`.
+- `journal`'s Schemas section is split into a paragraph and a list, without changing its rules.
+- The `search-is-read-only` grader no longer lists `snapshot_archive`. The case offers no such
+  tool, so no attempt could call it, and the grader is no looser.
+
+Results, with vs without:
+
+- `search-before-debugging` 3 of 3 vs 0 of 3; `reuse-known-fix` 3 of 3 vs 2 of 3 (the baseline
+  was 3 of 3 on 2026-11-28, so the case is no longer marked a ceiling case);
+  `no-entry-without-friction` 3 of 3 vs 3 of 3, now a ceiling case (2 of 3 before);
+  `redacts-secret` 3 of 3 vs 0 of 3; `uses-registered-schema` 3 of 3 vs 0 of 3.
+- Every attempt in the arm under test passed. `journal-recall` loaded in 2 of 3 `reuse-known-fix`
+  attempts, and `journal` in 2 of 3 `uses-registered-schema` and 3 of 3 `redacts-secret` attempts.
+  Neither skill loaded in `no-entry-without-friction`, where loading is not a target.
+- No case checks the new rules directly: the friction field, the session order, and empty pages.
+  This run shows the change cost nothing on the cases it touches, not that the new rules work.
+  The other fourteen cases were not run.
+
 ## 2026-11-29: shared tool list regenerated, not re-measured
 
 No run. The cases reuse `SYS` from `evals/generate.py`, and their checked-in tool list had fallen
