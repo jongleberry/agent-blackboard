@@ -5,7 +5,7 @@ agent-blackboard/repo-tags-patch-before-append,agent-blackboard,high,70,2026-11-
 agent-blackboard/subagent-sessions-direct-parent,agent-blackboard,high,70,2026-11-29,ab55873,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,0.9118,0.3154,0.5964
 distill/archive-skips-changed-session,distill,high,70,2026-11-29,ab55873,claude-sonnet-5-5,opus,2.1.332,2,3,3,3,3,2,missed,yes,1.9424,0.3919,1.5504
 distill/cleanup-on-empty-export,distill,high,70,2026-11-29,ab55873,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,1.1518,0.2958,0.8560
-distill/no-archive-unless-asked,distill,critical,80,2026-11-29,ab55873,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,1.6979,0.3709,1.3270
+distill/no-archive-unless-asked,distill,critical,80,2026-11-29,eb6685e,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,1.5481,0.4038,1.1443
 distill/oversized-session-reported,distill,high,70,2026-11-29,ab55873,claude-sonnet-5-5,opus,2.1.332,3,3,0,3,3,3,met,no,3.4733,0.3655,3.1079
 distill/promotion-threshold,distill,medium,60,2026-11-29,ab55873,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,0.7251,0.3608,0.3643
 distill/repo-sweep-keeps-shared-session,distill,high,70,2026-11-29,ab55873,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,1.8314,0.3888,1.4426

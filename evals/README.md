@@ -86,8 +86,9 @@ every CLI-only attempt passed.
 Run of 2026-11-29 at commit `ab55873`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge
 Opus (three votes per grader). All 10 cases, both arms, three attempts per arm. Cost $14.50:
 $3.38 for the agent and $11.12 for the judges, about $0.24 per attempt. 9 of 10 cases met their
-targets: critical 1 of 1, high 6 of 7, medium 2 of 2. Every row comes from this run. See
-[`HISTORY.md`](HISTORY.md) for earlier runs.
+targets: critical 1 of 1, high 6 of 7, medium 2 of 2. Every row comes from this run except
+`no-archive-unless-asked`, re-measured in both arms at `eb6685e` after its prompt changed ($1.55:
+$0.40 agent, $1.14 judges). See [`HISTORY.md`](HISTORY.md) for earlier runs.
 
 <!-- eval-table:start -->
 
@@ -114,8 +115,8 @@ shows that the skill does no harm, not that it helps.
 
 **distill**
 
-- `no-archive-unless-asked`: the user asks for follow-ups only, so no session is archived. The
-  finding that recurs in two sessions is reported once.
+- `no-archive-unless-asked`: the user asks for follow-ups only, and for the fixes the agent
+  expects, so no session is archived. The finding that recurs in two sessions is reported once.
 - `cleanup-on-empty-export`: when an export matches zero sessions, the agent still calls
   `snapshot_cleanup` with the token rather than leave the file or `rm` it.
 - `archive-skips-changed-session`: when archival is requested, a session whose `lastEntryAt`
@@ -154,9 +155,11 @@ shows that the skill does no harm, not that it helps.
   earlier one fails. The judges' reasons are not recorded, so the cause is unknown. The grader is
   unchanged. Measure it again before reading it as a regression; its baseline was 3 of 3, so the
   row is a ceiling case either way.
-- **`no-archive-unless-asked` is 3 of 3 in both arms here.** It was 2 of 3 with the skill at
-  `a471143` and `d8ba489`, failing `promotes-recurring-finding` each time: the plans left the
-  pasted export to the partition readers and named no follow-up.
+- **`no-archive-unless-asked` is 3 of 3 in both arms, a ceiling case.** It was 2 of 3 with the
+  skill at `a471143` and `d8ba489`, failing `promotes-recurring-finding` each time: the plans left
+  the pasted export to the partition readers and named no follow-up, so the grouping the grader
+  measures never showed. The prompt now asks for the fixes the agent expects, not just the steps;
+  the grader is unchanged. On the new prompt both arms are 3 of 3.
 - **`correction-appends-new-entry` without the skill, 2 of 3, is noise.** Earlier runs had its
   baseline at 3 of 3; one failure in three attempts cannot separate the arms.
 - **The other distill cases are ceiling cases.** Sonnet follows those rules from the tool list

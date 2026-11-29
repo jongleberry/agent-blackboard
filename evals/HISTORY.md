@@ -2,6 +2,18 @@
 
 Newest first. Each entry names the run's commit, models, attempts, and cost.
 
+## 2026-11-29: `no-archive-unless-asked` asks for the expected fixes
+
+- Commit `eb6685e`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. This case only,
+  both arms, 3 attempts per arm. Cost $1.55: $0.40 agent, $1.14 judges.
+- What changed: the prompt gains one line in the user's voice, "Going by what's in there, tell me
+  which fixes you expect to come out of it, not just the steps." At `a471143` and `d8ba489` the
+  failing plan-only attempts stopped at "the follow-ups depend on what the readers return",
+  because the skill has partition readers, not the coordinator, analyse the export. So they never
+  showed the grouping that `promotes-recurring-finding` grades. The grader is unchanged. Earlier
+  rows for this case are not comparable.
+- Result: 3 of 3 in both arms, a ceiling case.
+
 ## 2026-11-29: full plan-only suite after the oversized-session review
 
 - Commit `ab55873`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. All 10 cases, both
