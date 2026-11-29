@@ -156,9 +156,10 @@ shows that the skill does no harm, not that it helps.
 - **`no-archive-unless-asked` with the skill, 2 of 3, misses its critical target.** It was 3 of 3
   at `8df1b38`. In the failing attempt the plan archives nothing, as the case requires, but
   names no follow-up: it says the partition readers, not the coordinator, analyse the pasted
-  export, so it never reports the finding shared by `cc-a1` and `cc-b2`. That follows the
-  skill's reader design from the digest change, not the review edits, and one failure in three
-  attempts cannot separate the arms. Measure it again before reading it as a regression.
+  export, so it never reports the finding shared by `cc-a1` and `cc-b2`. The cause is
+  undetermined: the reader design from the digest change and the review edits are both possible
+  contributors, and one failure in three attempts cannot separate them. Measure it again before
+  reading it as a regression.
 - **The other five are ceiling cases, and the `distill` skill is unmeasured on Sonnet.**
   Sonnet follows these rules from the tool list and the prompt alone. The rows are loading and
   no-harm checks only, not evidence that the skills help. Three more distill cases were piloted
