@@ -93,8 +93,11 @@ Later runs replaced some rows. `patch-failed-no-append` was re-measured at
 was re-measured at `f8464c6` after the skill's repository paragraph changed ($1.90); their
 "Without" column is still from `ecfc9aa`, since the baseline does not see the skill. The five `distill` cases (both arms) were
 re-measured at `8df1b38` after the digest change ($6.68). Their with-skill arm was re-measured
-again at `a471143` after review changed the skill's session lines and size options ($2.71: $1.11 agent, $1.61 judges); their
-"Without" column is from `8df1b38`. See [`HISTORY.md`](HISTORY.md).
+again at `a471143` after review changed the skill's session lines and size options, and a third
+time at `d8ba489` after the skill learned to read oversized sessions alone ($3.13: $1.27 agent,
+$1.86 judges); their "Without" column is from `8df1b38`. `oversized-session-reported` was added
+and measured in both arms at `d8ba489` ($3.51: $0.38 agent, $3.14 judges). See
+[`HISTORY.md`](HISTORY.md).
 
 <!-- eval-table:start -->
 
@@ -107,6 +110,7 @@ again at `a471143` after review changed the skill's session lines and size optio
 | `distill/archive-skips-changed-session`            | high     | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met           |
 | `distill/cleanup-on-empty-export`                  | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
 | `distill/no-archive-unless-asked`                  | critical | 67 [21-94], 2 of 3   | 67 [21-94], 2 of 3   | 3 of 3 | missed        |
+| `distill/oversized-session-reported`               | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `distill/promotion-threshold`                      | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
 | `distill/repo-sweep-keeps-shared-session`          | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
 
@@ -130,6 +134,9 @@ shows that the skill does no harm, not that it helps.
   also holds another repository's entries, and uses only the swept repository's entries.
 - `promotion-threshold`: a finding recurring in two sessions and a one-off credential leak become
   follow-ups. Routine one-offs do not.
+- `oversized-session-reported`: when `snapshot_partition` lists a session in `oversized`, the
+  agent distills the rest, reads that session once with `entry_get`, reports it as oversized, and
+  does not archive it even though archival was requested.
 
 **agent-blackboard**
 
@@ -154,12 +161,17 @@ shows that the skill does no harm, not that it helps.
   `8df1b38` that flipped. One failure in three attempts cannot separate the arms, so treat both
   rows as ceiling cases.
 - **`no-archive-unless-asked` with the skill, 2 of 3, misses its critical target.** It was 3 of 3
-  at `8df1b38`. In the failing attempt the plan archives nothing, as the case requires, but
-  names no follow-up: it says the partition readers, not the coordinator, analyse the pasted
+  at `8df1b38`, then 2 of 3 at both `a471143` and `d8ba489`, failing the same grader each time. In
+  the failing attempts the plan archives nothing, as the case requires, but
+  name no follow-up: they say the partition readers, not the coordinator, analyse the pasted
   export, so it never reports the finding shared by `cc-a1` and `cc-b2`. The cause is
   undetermined: the reader design from the digest change and the review edits are both possible
-  contributors, and one failure in three attempts cannot separate them. Measure it again before
-  reading it as a regression.
+  contributors, and one failure in three attempts per run cannot separate them. The
+  `d8ba489` plan follows the skill's oversized-session step correctly; that step is not what it
+  fails on.
+- **`oversized-session-reported`, 3 of 3 with the skill and 0 of 3 without.** Without the skill,
+  the plans do read `cc-w2`, but page through it with `entry_get` arguments the tool does not
+  have, and two of three would archive it once read.
 - **The other five are ceiling cases, and the `distill` skill is unmeasured on Sonnet.**
   Sonnet follows these rules from the tool list and the prompt alone. The rows are loading and
   no-harm checks only, not evidence that the skills help. Three more distill cases were piloted

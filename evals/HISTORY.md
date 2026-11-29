@@ -2,6 +2,23 @@
 
 Newest first. Each entry names the run's commit, models, attempts, and cost.
 
+## 2026-11-29: oversized sessions skipped, not fatal; `oversized-session-reported` added
+
+- Commit `d8ba489`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. The five existing
+  `distill` cases with the skill only (`EVAL_ABLATION=none`), 3 attempts, $3.13 ($1.27 agent,
+  $1.86 judges). The new case in both arms, 3 attempts each, $3.51 ($0.38 agent, $3.14 judges).
+- What changed (#90): `snapshot_partition` no longer fails when one session exceeds `maxBytes`. It
+  leaves that session out, lists it in `oversized`, and partitions the rest. The `distill` skill
+  now reads each oversized session once with `entry_get`, reports it in `oversizedSessions`, and
+  never archives it, instead of stopping the run. New case `distill/oversized-session-reported`
+  (priority high). The tool list in the other cases' prompts is unchanged.
+- Result: `oversized-session-reported` 3 of 3 with the skill, 0 of 3 without: the baseline plans
+  read `cc-w2` by paging `entry_get` with arguments it does not have, and two of three would
+  archive it once read. Four existing cases 3 of 3.
+  `no-archive-unless-asked` 2 of 3 again, failing the same grader as at `a471143`: the plan
+  leaves the export to the partition readers and names no follow-up. Its oversized step is
+  correct.
+
 ## 2026-11-28: `distill` with-skill arm re-measured after review
 
 - Commit `a471143`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. With-skill arm
