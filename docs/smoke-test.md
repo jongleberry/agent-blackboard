@@ -60,6 +60,7 @@ local server started with `AGENT_BLACKBOARD_STORE=memory pnpm --dir packages/ser
 >
 >     In every case, verify no new id was generated. Verify appending to a never-created session
 >     is rejected.
+>
 > 12. Report every command/tool call, returned session/entry shape, and invariant failure. Do not
 >     modify repository files.
 
