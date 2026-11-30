@@ -40,6 +40,10 @@ choose the id it wants to use.
 The plugin needs `AGENT_BLACKBOARD_URL` and `AGENT_BLACKBOARD_TOKEN` in the host environment. Its
 MCP configuration runs `npx -y agent-blackboard@0.9.1 mcp`.
 
+Claude Code's sandbox removes `AGENT_BLACKBOARD_TOKEN` from sandboxed shell commands, so the CLI
+fails there with `AGENT_BLACKBOARD_TOKEN is not set.` The MCP server runs outside the sandbox and
+is unaffected. Inside Claude Code, use the MCP tools, or run the CLI outside the sandbox.
+
 ## Cursor
 
 Cursor uses a project-level `.cursor/mcp.json` (or the global `~/.cursor/mcp.json`) with the

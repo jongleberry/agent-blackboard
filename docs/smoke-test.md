@@ -47,8 +47,20 @@ local server started with `AGENT_BLACKBOARD_STORE=memory pnpm --dir packages/ser
 >     and are read-only. Verify cleanup removes both the generated snapshot and partition directory.
 >     Verify an explicitly chosen export path is rejected by both partition and cleanup, even when its
 >     basename resembles a generated path.
-> 11. Across CLI and MCP, verify omitted session id, parent id, agent, or version is rejected. Verify
->     appending to a never-created session is rejected and no id was silently generated.
+> 11. Across CLI and MCP, verify omitted parent id or version is rejected. An omitted session id or
+>     agent is resolved from harness markers (see `docs/session-id-resolution.md`). Check each
+>     interface against its own markers: the CLI reads the shell's environment and working
+>     directory, and the MCP server reads its own process's, which can differ from the agent's.
+>     - Where an interface has an id marker, or a persisted id file together with its harness
+>       marker (a file alone is never read), verify the resolved id and agent match it. If both interfaces resolve the same id, create it on one and verify the other's
+>       create fails with `session_exists` for that id. Archive the session this creates.
+>     - Where an interface has only an agent marker or transcript hint, verify an omitted agent
+>       resolves to it and an omitted session id is rejected.
+>     - Where an interface has no marker, verify an omitted session id is rejected.
+>
+>     In every case, verify no new id was generated. Verify appending to a never-created session
+>     is rejected.
+>
 > 12. Report every command/tool call, returned session/entry shape, and invariant failure. Do not
 >     modify repository files.
 

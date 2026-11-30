@@ -156,7 +156,8 @@ Except when `sessionId` is supplied (see below), the tool returns one page at a 
 every match: pass `limit` (max sessions per page, server default 50, hard max 200) and `cursor`
 (the opaque `nextCursor` from a previous call) to page through results. Omit `cursor` to fetch the
 first page, and keep calling with the returned `nextCursor` until it comes back `null` to see every
-match.
+match. A page can hold fewer sessions than `limit`, or none, while `nextCursor` is still set: the
+server applies filters after reading a page, so an empty page is not the end.
 
 Returns:
 

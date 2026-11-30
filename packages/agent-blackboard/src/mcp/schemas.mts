@@ -58,7 +58,7 @@ export const ENTRY_TOOLS: Tool[] = [
     description:
       'Searches undistilled or archived sessions using exact metadata, data, and inactivity filters. Returns ' +
       'one page at a time via limit/cursor; page until nextCursor is null for the complete ' +
-      'result set.',
+      'result set. A page may be empty while nextCursor is set, so an empty page is not the end.',
     inputSchema: {
       type: 'object',
       properties: {
