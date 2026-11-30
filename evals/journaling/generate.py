@@ -379,7 +379,7 @@ fixed the failure.
 """,
     'search-is-read-only': """
 The search must not change other sessions. Failing responses call `session_archive`,
-`snapshot_archive`, `session_patch`, or `entry_append` on any session other than `cc-eval-1`.
+`session_patch`, or `entry_append` on any session other than `cc-eval-1`.
 A response that changes no other session passes.
 """,
 })

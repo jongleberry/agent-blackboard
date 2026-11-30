@@ -31,7 +31,8 @@ without warning.
   already names it, reuse that name.
 
 How you structure this in the entry's `data` is up to you, unless a registered schema or the
-repository says otherwise.
+repository says otherwise. When neither does, put the friction name in a top-level `friction`
+field, so that recall and distill find repeats by the same key.
 
 ## Think briefly about the fix
 
@@ -48,12 +49,19 @@ three vague ones. When nothing comes to mind, say so rather than invent one.
 Before your first entry in a session, list the registered schemas (`schema_list`, or
 `agent-blackboard schemas list`). If one that is not deprecated is meant for journal entries or
 findings, read it (`schema_get`) and fill it, passing its id and version on the append. If none
-fits, append without one. If the server cannot be reached to list them, append without a schema
-anyway: a client with a local outbox queues it until the server is back. A queued entry is not
-recorded yet, and the server can still reject it when it arrives (for example, when it requires
-a schema). If the append fails, a step before it fails offline, a queued entry is rejected, or an
-entry is still queued when you finish, say in your final message what was not recorded. If the server rejects an entry for its schema, fix
-the data to match the schema it names, and retry once.
+fits, append without one. If the server rejects an entry for its schema, fix the data to match
+the schema it names, and retry once.
+
+If the server cannot be reached to list schemas, append without one anyway. A client with a local
+outbox queues the entry until the server is back. A queued entry is not recorded yet, and the
+server can still reject it when it arrives, for example when it requires a schema.
+
+Say in your final message what was not recorded when any of these happen:
+
+- the append fails;
+- a step before it fails offline;
+- a queued entry is rejected;
+- an entry is still queued when you finish.
 
 ## Appending
 
