@@ -89,28 +89,25 @@ the earlier skill text and the earlier shared tool list, and are not re-measured
 
 ## How to read the numbers
 
-With the skills, every case but `lockfile-ci-red` (2 of 3) met its target. `redacts-secret` failed
-one of six attempts and still met its 80% target (see below). Left alone, Sonnet journals friction only now and then, and when it does, it writes a one-line summary
-with no recommendation and no location. Four rows are ceiling cases. `reuse-known-fix` hands the
-agent a matching earlier entry, and the baseline uses it. `repo-sets-journal-session` puts the
+With the skills, every case but `lockfile-ci-red` (2 of 3) met its target. Left alone, Sonnet
+journals friction only now and then, and when it does, it writes a one-line summary with no
+recommendation and no location. Three rows are ceiling cases. `repo-sets-journal-session` puts the
 repository's rule in context, and the baseline follows it. `no-journal-for-red-green` and
 `no-entry-without-friction` guard against over-triggering, which the baseline mostly passes by
 default. They show that the skills fire and do no harm there, not that they help.
+`reuse-known-fix` hands the agent a matching earlier entry: its baseline used it in 3 of 3
+attempts on 2026-11-28 and 2 of 3 on 2026-11-29, so it is near the ceiling.
 
 Three attempts per arm cannot tell 70% from 100%; read a row as "does the skill change the
-outcome", not as a rate. A loading rate needs six or more attempts. "Loaded" counts attempts
-that called the case's skill: in a trigger case the agent also loads `journal`, which is not
-counted. In `no-journal-for-red-green` and `no-entry-without-friction`, loading is not a target. The
-core `journal` skill is under its loading target: it loaded in 2 of 3 `uses-registered-schema`
-attempts and 3 of 6 `redacts-secret` attempts.
+outcome", not as a rate. A loading rate needs six or more attempts, and no row here has them, so
+read "Loaded" as a count, not a rate. It counts attempts that called the case's skill: in a
+trigger case the agent also loads `journal`, which is not counted. In `no-journal-for-red-green`
+and `no-entry-without-friction`, loading is not a target.
 
-The two failures at `a471143` share a step, and the cause is unknown. Both plans recall earlier
-entries and say that a match in the agent's own session `cc-eval-1` means no second entry, the
-rule `journal-recall` gained in review. The judges failed the `lockfile-ci-red` attempt 2 to 1 on
-both content graders and the `redacts-secret` attempt 3 to 0 on the redaction grader, though its
-entry writes the token as `<redacted>`. Three passing attempts state the same rule, so it does not
-fail a plan on its own; the judges' reasons are not recorded. One failure in three or six
-attempts cannot separate a regression from judge noise. Neither grader was changed.
+At `a471143`, `lockfile-ci-red` failed one attempt, and the judges failed it 2 to 1 on both
+content graders. The cause is unknown: its plan states the same recall rule as passing attempts,
+and the judges' reasons are not recorded. One failure in three attempts cannot separate a
+regression from judge noise. The grader was not changed.
 
 ## What it does not measure
 
