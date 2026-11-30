@@ -51,9 +51,15 @@ local server started with `AGENT_BLACKBOARD_STORE=memory pnpm --dir packages/ser
 >     agent is resolved from harness markers (see `docs/session-id-resolution.md`). Check each
 >     interface against its own markers: the CLI reads the shell's environment and working
 >     directory, and the MCP server reads its own process's, which can differ from the agent's.
->     Where an interface has a marker, verify the resolved id and agent match it, and archive the
->     session this creates; where it has none, verify the call is rejected. Either way, verify no
->     new id was generated. Verify appending to a never-created session is rejected.
+>     - Where an interface has an id marker or persisted id file, verify the resolved id and agent
+>       match it. If both interfaces resolve the same id, create it on one and verify the other's
+>       create fails with `session_exists` for that id. Archive the session this creates.
+>     - Where an interface has only an agent marker or transcript hint, verify an omitted agent
+>       resolves to it and an omitted session id is rejected.
+>     - Where an interface has no marker, verify an omitted session id is rejected.
+>
+>     In every case, verify no new id was generated. Verify appending to a never-created session
+>     is rejected.
 > 12. Report every command/tool call, returned session/entry shape, and invariant failure. Do not
 >     modify repository files.
 
