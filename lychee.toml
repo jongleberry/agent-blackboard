@@ -16,10 +16,10 @@ retry_wait_time = 2
 user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0.0.0 Safari/537.36"
 
 exclude = [
-  # The repo isn't pushed to GitHub yet — remove this line once it is.
-  "^https?://github\\.com/jonathanong/agent-blackboard",
-  # The package hasn't had its first npm publish yet — remove this line once it has.
-  "^https?://www\\.npmjs\\.com/package/agent-blackboard",
+  # This repo's own files: github.com intermittently answers 503 for them, and they're already
+  # in the checkout. Lychee's `remap` could point them at the local file, but it needs an
+  # absolute file:// path and the config can't expand the checkout directory.
+  "^https?://github\\.com/jongleberry/agent-blackboard/(blob|tree)/",
   # Documentation placeholders, never meant to resolve.
   "^https?://your-deployment\\.lambda-url",
   "^https?://abc123xyz\\.lambda-url",
