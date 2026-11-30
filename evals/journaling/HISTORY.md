@@ -2,6 +2,26 @@
 
 Newest first. Each entry names the commit, models, attempts per arm, and cost.
 
+## 2026-11-30: skill-feedback cases revised after review, not re-measured
+
+No run. Review of #99 changed the skill and all four `skill-feedback` cases:
+
+- The cases now tell the agent which repository is public and that jongleberry/widget-tools has an
+  eval suite. Before, only the graders said so, so a compliant plan could fail on facts it never
+  saw.
+- `names-the-instruction` was a ceiling case because its entries named the file at fault. Its
+  entries now give only the symptom, and the agent gets the instruction files the earlier agents
+  had, with a distractor and a doc that has the right command.
+- The `recurrence-keeps-open` grader accepts a comment drafted for the user to post, because the
+  skill now comments or closes only when asked.
+- The skill reads archived sessions, finds the instruction behind a symptom-only entry, rechecks a
+  reworded file, reports a without-skill arm when the suite has one, and applies the public rule
+  to comments.
+
+The re-measure at `036cab9` did not run: every attempt failed with the account's weekly usage
+limit. The four `skill-feedback` rows below are from the earlier case text and are not comparable.
+Re-measure them, both arms, three attempts, before relying on them.
+
 ## 2026-11-30: skill-feedback added and measured
 
 Commit `3cfe3d3`, Claude Code 2.1.332, agent `claude-sonnet-5-5`, judge Opus (three votes). The four

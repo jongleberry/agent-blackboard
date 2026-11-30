@@ -12,7 +12,9 @@ difference between the arms is the result.
 
 ## Current results
 
-The four `skill-feedback` rows come from a run of 2026-11-30 at commit `3cfe3d3`, which added the
+**Not re-measured:** review then changed all four `skill-feedback` cases and the skill, and the
+re-measure hit the account's usage limit (see [`HISTORY.md`](HISTORY.md)). The four rows below
+describe the earlier case text. They come from a run of 2026-11-30 at commit `3cfe3d3`, which added the
 skill: both arms, three attempts each, after a one-attempt pilot. Claude Code 2.1.332, agent
 `claude-sonnet-5-5`, judge Opus (three votes per grader). Cost $7.56: $1.42 for the agent and
 $6.14 for the judges.
