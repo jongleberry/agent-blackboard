@@ -47,7 +47,8 @@ Of course, you can read the session logs as part of the distill process or as pa
   `distill` skill.
 - `plugins/agent-journaling` — a separate, opinionated plugin of skills that tell an agent when to
   journal friction (CI failures, unclear test failures, hard setup, ambiguous code, tool friction,
-  corrections) and how. See [its README](plugins/agent-journaling/README.md).
+  corrections) and how, and that turn friction an instruction caused into change requests for the
+  skill, `AGENTS.md`, rule, or doc at fault. See [its README](plugins/agent-journaling/README.md).
 
 DynamoDB uses one table with multiple items: one metadata item per session and one item per entry.
 Entries are never stored in a nested array. Session metadata tracks `lastEntryAt`; each entry

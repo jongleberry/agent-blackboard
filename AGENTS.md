@@ -13,7 +13,8 @@ for the product description.
   in `packages/server/infra/`.
 - `plugins/agent-blackboard` — Claude Code + Codex plugin (skill + MCP registration).
 - `plugins/agent-journaling` — separate, opinionated Claude Code + Codex plugin: skills that say
-  when to journal friction and how. Skills only; it relies on the agent-blackboard MCP server or CLI.
+  when to journal friction and how, and `skill-feedback`, which turns friction an instruction caused
+  into change requests for that file. Skills only; it relies on the agent-blackboard MCP server or CLI.
   Versioned on its own, not by `sync-plugin-version.mjs`.
 
 ## Commands

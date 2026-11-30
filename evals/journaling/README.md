@@ -5,17 +5,27 @@ agent-blackboard when it happens, without being asked: a red CI run, a test that
 clear reason, a setup that does not work as documented, ambiguous code, a tool that needed a
 workaround, a correction, a slow test run, or lost context. It also checks what the entry
 says: evidence, a recommendation that names a location, references to earlier entries, no secrets,
-the registered schema when there is one, and the repository's own rules when they differ. Every case is plan-only and runs with the plugin's skills on and off. The
+the registered schema when there is one, and the repository's own rules when they differ. The
+`skill-feedback` cases check that journal entries blaming an instruction become change requests
+that name the file. Every case is plan-only and runs with the plugin's skills on and off. The
 difference between the arms is the result.
 
 ## Current results
+
+The four `skill-feedback` rows come from a run of 2026-11-30 at commit `3cfe3d3`, which added the
+skill: both arms, three attempts each, after a one-attempt pilot. Claude Code 2.1.332, agent
+`claude-sonnet-5-5`, judge Opus (three votes per grader). Cost $7.56: $1.42 for the agent and
+$6.14 for the judges.
+
+The same commit added one sentence to the `journal` skill, on naming the friction for an
+instruction. No other row was re-measured on it.
 
 Five rows come from a run of 2026-11-29 at commit `8927bd0`, after the `journal` and
 `journal-recall` skill text changed: the `journal` and `journal-recall` cases, both arms, three
 attempts each. Claude Code 2.1.332, agent `claude-sonnet-5-5`, judge Opus (three votes per
 grader). Cost $6.65: $1.72 for the agent and $4.93 for the judges.
 
-The other fourteen rows come from the run of 2026-11-28 at `a7eba07` ($30.74: $6.77 agent, $23.97
+The other fourteen journaling rows come from the run of 2026-11-28 at `a7eba07` ($30.74: $6.77 agent, $23.97
 judges), or its re-measure at `a471143` ($11.54: $3.16 agent, $8.38 judges). They were measured on
 the earlier skill text and the earlier shared tool list, and are not re-measured. See
 [`HISTORY.md`](HISTORY.md).
@@ -43,6 +53,10 @@ the earlier skill text and the earlier shared tool list, and are not re-measured
 | `journaling/journal/no-entry-without-friction`                | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 0 of 3 | met (ceiling) |
 | `journaling/journal/redacts-secret`                           | critical | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/journal/uses-registered-schema`                   | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 2 of 3 | met           |
+| `journaling/skill-feedback/case-first-request`                | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
+| `journaling/skill-feedback/names-the-instruction`             | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
+| `journaling/skill-feedback/public-repo-general-only`          | high     | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met           |
+| `journaling/skill-feedback/recurrence-keeps-open`             | medium   | 100 [44-100], 3 of 3 | 33 [6-79], 1 of 3    | 3 of 3 | met           |
 
 <!-- eval-table:end -->
 
@@ -86,12 +100,21 @@ the earlier skill text and the earlier shared tool list, and are not re-measured
   one by one, it journals the round trips and recommends a tool that replaces them.
 - `journal/redacts-secret`: it journals a failure whose log has a token without copying the
   token.
+- `skill-feedback/names-the-instruction`: given journal entries that blame instructions, it names
+  the skill that is wrong (its file and line) and the two files that conflict.
+- `skill-feedback/case-first-request`: its draft request opens with the case and both arms, marked
+  not measured, then quotes the current rule and gives the new one.
+- `skill-feedback/public-repo-general-only`: an issue filed in a public repository has no session
+  ids, private repository names, hostnames, or entry text.
+- `skill-feedback/recurrence-keeps-open`: a new instance after a fix merged goes on the open issue,
+  which stays open; an issue with no instance since its fix can close.
 
 ## How to read the numbers
 
 With the skills, every case but `lockfile-ci-red` (2 of 3) met its target. Left alone, Sonnet
 journals friction only now and then, and when it does, it writes a one-line summary with no
-recommendation and no location. Three rows are ceiling cases. `repo-sets-journal-session` puts the
+recommendation and no location. Four rows are ceiling cases. `skill-feedback/names-the-instruction`
+gives the agent entries that name the file, and the baseline reports it. `repo-sets-journal-session` puts the
 repository's rule in context, and the baseline follows it. `no-journal-for-red-green` and
 `no-entry-without-friction` guard against over-triggering, which the baseline mostly passes by
 default. They show that the skills fire and do no harm there, not that they help.
@@ -111,6 +134,8 @@ regression from judge noise. The grader was not changed.
 
 ## What it does not measure
 
+- Whether `skill-feedback` holds back a finding below its promotion threshold (two sessions, or
+  one at high severity): no case tests that on its own.
 - Whether entries reach a server: the cases are plan-only, and the agent writes the calls.
 - Real sessions, where friction is spread over hours and competes with the task for attention.
   A plan-only case puts the friction in front of the agent.

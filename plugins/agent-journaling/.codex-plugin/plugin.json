@@ -1,6 +1,6 @@
 {
   "name": "agent-journaling",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Opinionated skills that tell Codex when to journal friction to agent-blackboard, and how.",
   "author": {
     "name": "Jonathan Ong",
@@ -15,7 +15,7 @@
   "interface": {
     "displayName": "agent-journaling",
     "shortDescription": "Journal agent friction to agent-blackboard",
-    "longDescription": "Skills that tell Codex when to record friction in agent-blackboard (CI failures, unclear test failures, hard local setup, ambiguous code or docs, tool friction, corrections), how to pick the registered schema, and how to recall earlier journals before debugging. Needs the agent-blackboard plugin or CLI.",
+    "longDescription": "Skills that tell Codex when to record friction in agent-blackboard (CI failures, unclear test failures, hard local setup, ambiguous code or docs, tool friction, corrections), how to pick the registered schema, how to recall earlier journals before debugging, and how to turn friction an instruction caused into change requests for that file. Needs the agent-blackboard plugin or CLI.",
     "developerName": "Jonathan Ong",
     "category": "Coding",
     "capabilities": ["Interactive", "Write"],
