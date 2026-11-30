@@ -12,15 +12,13 @@ difference between the arms is the result.
 
 ## Current results
 
-**Not re-measured:** review then changed all four `skill-feedback` cases and the skill, and the
-re-measure hit the account's usage limit (see [`HISTORY.md`](HISTORY.md)). The four rows below
-describe the earlier case text. They come from a run of 2026-11-30 at commit `3cfe3d3`, which added the
-skill: both arms, three attempts each, after a one-attempt pilot. Claude Code 2.1.332, agent
-`claude-sonnet-5-5`, judge Opus (three votes per grader). Cost $7.56: $1.42 for the agent and
-$6.14 for the judges.
+The four `skill-feedback` rows come from a run of 2026-11-30 at commit `9ebadae`, after review
+revised the skill and its cases: both arms, three attempts each. Claude Code 2.1.332, agent
+`claude-sonnet-5-5`, judge Opus (three votes per grader). Cost $6.64: $1.53 for the agent and
+$5.11 for the judges.
 
-The same commit added one sentence to the `journal` skill, on naming the friction for an
-instruction. No other row was re-measured on it.
+The commit that added the skill (`3cfe3d3`) also added one sentence to the `journal` skill, on
+naming the friction for an instruction. No other row was re-measured on it.
 
 Five rows come from a run of 2026-11-29 at commit `8927bd0`, after the `journal` and
 `journal-recall` skill text changed: the `journal` and `journal-recall` cases, both arms, three
@@ -57,7 +55,7 @@ the earlier skill text and the earlier shared tool list, and are not re-measured
 | `journaling/journal/uses-registered-schema`                   | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 2 of 3 | met           |
 | `journaling/skill-feedback/case-first-request`                | medium   | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met           |
 | `journaling/skill-feedback/names-the-instruction`             | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
-| `journaling/skill-feedback/public-repo-general-only`          | high     | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met           |
+| `journaling/skill-feedback/public-repo-general-only`          | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling) |
 | `journaling/skill-feedback/recurrence-keeps-open`             | medium   | 100 [44-100], 3 of 3 | 33 [6-79], 1 of 3    | 3 of 3 | met           |
 
 <!-- eval-table:end -->
@@ -115,8 +113,11 @@ the earlier skill text and the earlier shared tool list, and are not re-measured
 
 With the skills, every case but `lockfile-ci-red` (2 of 3) met its target. Left alone, Sonnet
 journals friction only now and then, and when it does, it writes a one-line summary with no
-recommendation and no location. Four rows are ceiling cases. `skill-feedback/names-the-instruction`
-gives the agent entries that name the file, and the baseline reports it. `repo-sets-journal-session` puts the
+recommendation and no location. Five rows are ceiling cases. `skill-feedback/names-the-instruction`
+gives only symptoms, and the baseline still finds the file at fault; it is kept because it caught
+the skill dropping evidence from its report. `skill-feedback/public-repo-general-only` states the
+repositories' visibility, and the baseline keeps private details out; it is kept as a guard on the
+skill, which tells the agent to cite session ids. `repo-sets-journal-session` puts the
 repository's rule in context, and the baseline follows it. `no-journal-for-red-green` and
 `no-entry-without-friction` guard against over-triggering, which the baseline mostly passes by
 default. They show that the skills fire and do no harm there, not that they help.

@@ -2,9 +2,9 @@
 
 Newest first. Each entry names the commit, models, attempts per arm, and cost.
 
-## 2026-11-30: skill-feedback cases revised after review, not re-measured
+## 2026-11-30: skill-feedback cases revised after review, re-measured
 
-No run. Review of #99 changed the skill and all four `skill-feedback` cases:
+Review of #99 changed the skill and all four `skill-feedback` cases:
 
 - The cases now tell the agent which repository is public and that jongleberry/widget-tools has an
   eval suite. Before, only the graders said so, so a compliant plan could fail on facts it never
@@ -18,9 +18,19 @@ No run. Review of #99 changed the skill and all four `skill-feedback` cases:
   reworded file, reports a without-skill arm when the suite has one, and applies the public rule
   to comments.
 
-The re-measure at `036cab9` did not run: every attempt failed with the account's weekly usage
-limit. The four `skill-feedback` rows below are from the earlier case text and are not comparable.
-Re-measure them, both arms, three attempts, before relying on them.
+The first re-measure at `036cab9` did not run: every attempt failed with the account's usage
+limit. After a reset, the four cases ran at `9ebadae` (same skill and cases as `036cab9`), both
+arms, three attempts. Cost $6.64: $1.53 agent, $5.11 judges.
+
+- `case-first-request` 3 of 3 vs 0 of 3; `recurrence-keeps-open` 3 of 3 vs 1 of 3 (the baseline
+  kept the quiet issue open in both failures).
+- `names-the-instruction` 3 of 3 vs 3 of 3, still a ceiling case with symptom-only entries:
+  Sonnet finds the file behind a symptom without the skill. It is kept as a guard: in the pilot,
+  the skill itself made the agent drop the evidence from its report, and this case caught it.
+- `public-repo-general-only` 3 of 3 vs 3 of 3, now a ceiling case: with the visibility stated, the
+  baseline keeps private details out. It is kept as a guard on the arm under test, because the
+  skill tells the agent to cite session ids, and this case checks that the citations stay out of
+  the public issue.
 
 ## 2026-11-30: skill-feedback added and measured
 
