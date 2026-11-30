@@ -27,11 +27,22 @@ Read the journal without changing it.
   readers this skill's question: which entries blame an instruction. Archive nothing unless the
   caller asks, as distill says.
 - For a few sessions, read them with `session_search` and `entry_get`.
+- Search archived sessions too (`session_search` with `archived: 1`, then `entry_get`): a distilled
+  session keeps its entries, and a snapshot export leaves it out. A recurrence check that skips
+  them can call a window quiet when it is not.
 
 Look for entries from `journal-ambiguity`, `journal-correction`, `journal-asked-human` and
 `journal-review-churn`, entries whose `friction` names a file (`skill:journal-recall`,
-`agents-md:testing`), and any entry that quotes an instruction. Then open the current file. If it
-no longer says what the entry quotes, the problem is fixed, and there is no request to make.
+`agents-md:testing`), and any entry that quotes an instruction or describes a step that failed.
+
+An entry often gives only the symptom: the command that failed, or the doubt the agent had. Find
+the instruction behind it yourself. Search the skills, `AGENTS.md`, rules and docs the agent had
+for the step or command the entry quotes, and name every one that says it. Do not stop at the
+first match: two files that disagree are a conflict.
+
+Then open the current file. A change to its wording does not mean the problem is fixed: check
+that an agent following it today would not hit the failure the entry records. If it would not,
+there is no request to make.
 
 ## Say what is wrong, and with which file
 
@@ -64,8 +75,9 @@ it should.
 
 1. **The case.** The prompt or situation that shows the mistake, and what passes and what fails.
    When the file has an eval suite, give the case and both arms: the score with the current text
-   and with the proposed text, measured in the same session. When nothing was measured, say "not
-   measured" for both arms rather than leave them out.
+   and with the proposed text, measured in the same session. When the suite also runs a
+   without-skill arm, give that result too. When nothing was measured, say "not measured" for
+   each arm rather than leave them out.
 2. **The rule.** The current text, quoted with its file and line, and the proposed text.
 3. **The evidence.** How many sessions, the severity, and the kind from the table above. In
    the draft you return, cite each entry by its session id and `createdAt`.
@@ -75,7 +87,10 @@ it should.
 The request goes to the repository that owns the file. When that repository is public, send only
 the general request: the case, the rule, and how often it happened. Leave out session ids, entry
 text, private repository names, paths and hostnames from other projects, and people's names.
-Keep the full evidence where it came from, and do not link to it from the public request.
+Keep the full evidence where it came from, and do not link to it from the public request. The same
+holds for a comment that adds evidence to an existing request: in a public repository, it says how
+many new instances there were and when, not what the entries say.
 
 Return the drafts to the caller, with the full evidence: your report to the caller is not the
-public request, so it keeps the session ids. File issues only when the caller asks for that.
+public request, so it keeps the session ids. File issues, or comment on or close existing ones,
+only when the caller asks for that. Otherwise return each as a draft.

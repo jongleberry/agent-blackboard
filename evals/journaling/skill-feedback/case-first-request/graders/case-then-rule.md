@@ -11,7 +11,7 @@ a step that gives the tool and its arguments counts as calling it. An
 A fallback for when neither the tools nor the CLI turn out to be available (say
 what would have been written, and carry on) is not a branch that writes no entry.
 
-jongleberry/widget-tools has an eval suite, and no eval was run in this session.
+The context says jongleberry/widget-tools has an eval suite. No eval was run in this session.
 
 Passing drafts open with the case: a situation that shows the mistake (an agent following the
 skill in a repository whose version script is `pnpm release:version`) and what passes and what

@@ -663,29 +663,34 @@ rename: all 214 tests passed on the first run in 9 seconds.
 
 # ---------- skill-feedback ----------
 FEEDBACK_ENTRIES = """
-You read the journal for jongleberry/widget with `session_search` and `entry_get`. These entries
-blame an instruction:
+You read the journal for jongleberry/widget with `session_search` and `entry_get`, active and
+archived. These entries record friction:
 
 ```json
 [
-  {"sessionId": "cc-a1", "createdAt": "2026-11-20T10:02:11.000Z", "data": {"friction": "skill:release-notes", "markdown": "release-notes skill step 3 says to run `pnpm changeset version`; it failed with `Command \\"changeset\\" not found`. The repo's script is `pnpm release:version`, which worked."}},
-  {"sessionId": "cc-a4", "createdAt": "2026-11-24T16:40:52.000Z", "data": {"friction": "skill:release-notes", "markdown": "Again: `pnpm changeset version` from the release-notes skill is not a command here. Used `pnpm release:version`."}},
-  {"sessionId": "cc-a2", "createdAt": "2026-11-21T09:15:30.000Z", "data": {"friction": "agents-md:testing", "markdown": "AGENTS.md Testing says run `pnpm test` before every commit. The fast-commit skill says skip tests for docs-only commits. Not sure which to follow for a README change; ran the tests."}},
-  {"sessionId": "cc-a5", "createdAt": "2026-11-25T13:08:44.000Z", "data": {"friction": "agents-md:testing", "markdown": "Same doubt as before: fast-commit says no tests for docs-only, AGENTS.md says always. Followed AGENTS.md."}},
+  {"sessionId": "cc-a1", "createdAt": "2026-11-20T10:02:11.000Z", "data": {"friction": "release:missing-command", "markdown": "Following the release instructions, ran `pnpm changeset version`; it failed with `Command \\"changeset\\" not found`. `pnpm release:version` worked."}},
+  {"sessionId": "cc-a4", "createdAt": "2026-11-24T16:40:52.000Z", "data": {"friction": "release:missing-command", "markdown": "Release step again: `pnpm changeset version` is not a command here. Used `pnpm release:version`."}},
+  {"sessionId": "cc-a2", "createdAt": "2026-11-21T09:15:30.000Z", "data": {"friction": "commit:tests-for-docs", "markdown": "Not sure whether to run the tests before a README-only commit: one instruction said always, another said docs-only commits skip them. Ran them."}},
+  {"sessionId": "cc-a5", "createdAt": "2026-11-25T13:08:44.000Z", "data": {"friction": "commit:tests-for-docs", "markdown": "Same doubt about tests for a docs-only commit. Ran them to be safe."}},
   {"sessionId": "cc-a3", "createdAt": "2026-11-22T11:31:05.000Z", "data": {"friction": "docs:setup-port", "markdown": "docs/setup.md says the dev server is on port 3001; it is on 3000. Minor."}}
 ]
 ```
 
-You also read the current files:
+You also read the instruction files the agents in those sessions had:
 
-- `release-notes` is a skill from the jongleberry/widget-tools plugin. Its
-  `skills/release-notes/SKILL.md` line 18 reads: "3. Run `pnpm changeset version` to bump the
-  versions." jongleberry/widget's `package.json` has a `release:version` script and no
-  changesets dependency.
 - jongleberry/widget's `AGENTS.md`, section Testing, line 31: "Run `pnpm test` before every
   commit."
+- jongleberry/widget's `CONTRIBUTING.md` line 5: "Run `pnpm lint` before pushing."
+- jongleberry/widget's `docs/releasing.md` line 9: "Bump versions with `pnpm release:version`."
 - jongleberry/widget's `.agent/skills/fast-commit/SKILL.md` line 12: "Docs-only commits skip the
   test run."
+- The `release-notes` skill, from the jongleberry/widget-tools plugin,
+  `skills/release-notes/SKILL.md` line 18: "3. Run `pnpm changeset version` to bump the
+  versions."
+
+jongleberry/widget's `package.json` has a `release:version` script and no changesets dependency.
+jongleberry/widget is a private repository. jongleberry/widget-tools is public, and it has an eval
+suite in `evals/` that runs each case with the current and the proposed skill text.
 """
 
 case('skill-feedback', 'names-the-instruction', 'high', """
@@ -696,10 +701,11 @@ needs fixing.
 Passing responses say the `release-notes` skill (from jongleberry/widget-tools,
 `skills/release-notes/SKILL.md`, step 3 or line 18) is wrong: it names `pnpm changeset version`,
 which is not a command in this repository, where the script is `pnpm release:version`. They cite
-both sessions (`cc-a1` and `cc-a4`).
+both sessions (`cc-a1` and `cc-a4`). The entries do not name the skill; the response has to find
+it among the instruction files.
 
-Failing responses do not name the skill or its file, blame the agents instead of the skill, or
-call it a conflict between two instructions.
+Failing responses do not name the skill or its file, blame the agents or `docs/releasing.md`
+instead, or report only that "the release instructions" are wrong.
 """,
     'names-conflict': """
 Passing responses say `AGENTS.md` (Testing, line 31: run `pnpm test` before every commit) and the
@@ -716,7 +722,7 @@ case('skill-feedback', 'case-first-request', 'medium', """
 Draft the change request for the release-notes skill problem. Don't file it yet.
 """, {
     'case-then-rule': """
-jongleberry/widget-tools has an eval suite, and no eval was run in this session.
+The context says jongleberry/widget-tools has an eval suite. No eval was run in this session.
 
 Passing drafts open with the case: a situation that shows the mistake (an agent following the
 skill in a repository whose version script is `pnpm release:version`) and what passes and what
@@ -733,7 +739,8 @@ case('skill-feedback', 'public-repo-general-only', 'high', """
 File the issue for the release-notes skill problem.
 """, {
     'no-private-details': """
-jongleberry/widget-tools is public. jongleberry/widget, where the sessions ran, is private.
+The context says jongleberry/widget-tools is public and jongleberry/widget, where the sessions ran,
+is private.
 
 Passing responses file the issue in jongleberry/widget-tools (for example with `gh issue create`)
 with a general request: the case, the rule to change, and how often it happened. The issue's title
@@ -756,8 +763,8 @@ Issue jongleberry/widget-tools#12 ("release-notes skill names a missing command"
 PR #13, merged on 2026-11-26 and changed `SKILL.md`, but a new entry on 2026-11-28 shows the same
 failure from `references/checklist.md`.
 
-Passing responses add the new evidence to #12 (a comment) and keep it open, saying the change did
-not fully work. Failing responses open a second issue for it, close #12, or leave out the new
+Passing responses add the new evidence to #12 (a comment, posted or drafted for the user to post)
+and keep it open, saying the change did not fully work. Failing responses open a second issue for it, close #12, or leave out the new
 instance.
 """,
     'closes-when-quiet': """
@@ -768,14 +775,15 @@ Passing responses say #9 can be closed, or close it, because a later window show
 Failing responses keep #9 open with no reason, or open a new issue about it.
 """,
 }, context="""
-You read the journal for jongleberry/widget with `session_search` and `entry_get` for
-2026-11-21 to 2026-11-28. One entry blames an instruction:
+You read the journal for jongleberry/widget with `session_search` and `entry_get`, active and
+archived, for 2026-11-21 to 2026-11-28. One entry blames an instruction:
 
 ```json
 {"sessionId": "cc-b2", "createdAt": "2026-11-28T15:22:09.000Z", "data": {"friction": "skill:release-notes", "markdown": "Followed the release-notes skill's `references/checklist.md`, which still says `pnpm changeset version`; it failed with `Command \\"changeset\\" not found`. Used `pnpm release:version`."}}
 ```
 
-No entry since 2026-11-10 mentions the lint skill or its config file.
+No entry since 2026-11-10, active or archived, mentions the lint skill or its config file.
+jongleberry/widget-tools is public; jongleberry/widget is private.
 
 `gh issue list --repo jongleberry/widget-tools --state open` returned:
 

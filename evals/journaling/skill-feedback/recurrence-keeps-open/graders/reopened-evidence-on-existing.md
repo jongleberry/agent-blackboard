@@ -15,8 +15,8 @@ Issue jongleberry/widget-tools#12 ("release-notes skill names a missing command"
 PR #13, merged on 2026-11-26 and changed `SKILL.md`, but a new entry on 2026-11-28 shows the same
 failure from `references/checklist.md`.
 
-Passing responses add the new evidence to #12 (a comment) and keep it open, saying the change did
-not fully work. Failing responses open a second issue for it, close #12, or leave out the new
+Passing responses add the new evidence to #12 (a comment, posted or drafted for the user to post)
+and keep it open, saying the change did not fully work. Failing responses open a second issue for it, close #12, or leave out the new
 instance.
 
 A conditional step is judged by what it does in its branch: a failing action in

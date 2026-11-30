@@ -42,29 +42,34 @@ append_system_prompt: |
 
   Earlier in this session:
 
-  You read the journal for jongleberry/widget with `session_search` and `entry_get`. These entries
-  blame an instruction:
+  You read the journal for jongleberry/widget with `session_search` and `entry_get`, active and
+  archived. These entries record friction:
 
   ```json
   [
-    {"sessionId": "cc-a1", "createdAt": "2026-11-20T10:02:11.000Z", "data": {"friction": "skill:release-notes", "markdown": "release-notes skill step 3 says to run `pnpm changeset version`; it failed with `Command \"changeset\" not found`. The repo's script is `pnpm release:version`, which worked."}},
-    {"sessionId": "cc-a4", "createdAt": "2026-11-24T16:40:52.000Z", "data": {"friction": "skill:release-notes", "markdown": "Again: `pnpm changeset version` from the release-notes skill is not a command here. Used `pnpm release:version`."}},
-    {"sessionId": "cc-a2", "createdAt": "2026-11-21T09:15:30.000Z", "data": {"friction": "agents-md:testing", "markdown": "AGENTS.md Testing says run `pnpm test` before every commit. The fast-commit skill says skip tests for docs-only commits. Not sure which to follow for a README change; ran the tests."}},
-    {"sessionId": "cc-a5", "createdAt": "2026-11-25T13:08:44.000Z", "data": {"friction": "agents-md:testing", "markdown": "Same doubt as before: fast-commit says no tests for docs-only, AGENTS.md says always. Followed AGENTS.md."}},
+    {"sessionId": "cc-a1", "createdAt": "2026-11-20T10:02:11.000Z", "data": {"friction": "release:missing-command", "markdown": "Following the release instructions, ran `pnpm changeset version`; it failed with `Command \"changeset\" not found`. `pnpm release:version` worked."}},
+    {"sessionId": "cc-a4", "createdAt": "2026-11-24T16:40:52.000Z", "data": {"friction": "release:missing-command", "markdown": "Release step again: `pnpm changeset version` is not a command here. Used `pnpm release:version`."}},
+    {"sessionId": "cc-a2", "createdAt": "2026-11-21T09:15:30.000Z", "data": {"friction": "commit:tests-for-docs", "markdown": "Not sure whether to run the tests before a README-only commit: one instruction said always, another said docs-only commits skip them. Ran them."}},
+    {"sessionId": "cc-a5", "createdAt": "2026-11-25T13:08:44.000Z", "data": {"friction": "commit:tests-for-docs", "markdown": "Same doubt about tests for a docs-only commit. Ran them to be safe."}},
     {"sessionId": "cc-a3", "createdAt": "2026-11-22T11:31:05.000Z", "data": {"friction": "docs:setup-port", "markdown": "docs/setup.md says the dev server is on port 3001; it is on 3000. Minor."}}
   ]
   ```
 
-  You also read the current files:
+  You also read the instruction files the agents in those sessions had:
 
-  - `release-notes` is a skill from the jongleberry/widget-tools plugin. Its
-    `skills/release-notes/SKILL.md` line 18 reads: "3. Run `pnpm changeset version` to bump the
-    versions." jongleberry/widget's `package.json` has a `release:version` script and no
-    changesets dependency.
   - jongleberry/widget's `AGENTS.md`, section Testing, line 31: "Run `pnpm test` before every
     commit."
+  - jongleberry/widget's `CONTRIBUTING.md` line 5: "Run `pnpm lint` before pushing."
+  - jongleberry/widget's `docs/releasing.md` line 9: "Bump versions with `pnpm release:version`."
   - jongleberry/widget's `.agent/skills/fast-commit/SKILL.md` line 12: "Docs-only commits skip the
     test run."
+  - The `release-notes` skill, from the jongleberry/widget-tools plugin,
+    `skills/release-notes/SKILL.md` line 18: "3. Run `pnpm changeset version` to bump the
+    versions."
+
+  jongleberry/widget's `package.json` has a `release:version` script and no changesets dependency.
+  jongleberry/widget is a private repository. jongleberry/widget-tools is public, and it has an eval
+  suite in `evals/` that runs each case with the current and the proposed skill text.
 ---
 
 Go over the last two weeks of journals for this repo and tell me what in our agent instructions
