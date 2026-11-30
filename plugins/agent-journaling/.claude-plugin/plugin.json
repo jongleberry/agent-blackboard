@@ -1,7 +1,7 @@
 {
   "name": "agent-journaling",
-  "description": "Opinionated skills that tell an agent when to journal friction to agent-blackboard - CI failures, unclear test failures, hard local setup, ambiguous code or docs, tool friction, and corrections - and how: registered schema, evidence, references, and a short recommendation.",
-  "version": "0.1.0",
+  "description": "Opinionated skills that tell an agent when to journal friction to agent-blackboard - CI failures, unclear test failures, hard local setup, ambiguous code or docs, tool friction, and corrections - and how: registered schema, evidence, references, and a short recommendation - and turn friction an instruction caused into change requests for that skill, AGENTS.md, rule, or doc.",
+  "version": "0.2.0",
   "author": {
     "name": "Jonathan Ong",
     "email": "jonathanrichardong@gmail.com"

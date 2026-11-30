@@ -28,7 +28,8 @@ without warning.
   and earlier entries that describe the same problem.
 - **A short name for the kind of friction**, such as `ci:lockfile-drift` or
   `sandbox:git-worktree-readonly`, so repeats can be counted together. When an earlier entry
-  already names it, reuse that name.
+  already names it, reuse that name. When an instruction caused the friction, name its file:
+  `skill:<skill-name>` or `agents-md:<section>`, so `skill-feedback` can find it.
 
 How you structure this in the entry's `data` is up to you, unless a registered schema or the
 repository says otherwise. When neither does, put the friction name in a top-level `friction`

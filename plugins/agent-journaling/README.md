@@ -25,5 +25,6 @@ say what to write, not how to lay it out, and the repository's own `AGENTS.md` o
 | `journal-abandoned-approach` | A reverted change, a closed change request, or work handed back.                                                                  |
 | `journal-review-churn`       | Many review rounds, a recurring finding, or a wrong finding.                                                                      |
 | `journal-recall`             | Before debugging: search earlier journals for the same problem.                                                                   |
+| `skill-feedback`             | Turning journal friction into change requests for the skill, `AGENTS.md`, rule, or doc at fault, naming the file and line.        |
 
 The evals are in [`evals/journaling/`](../../evals/journaling/README.md).

@@ -28,6 +28,10 @@ journaling/journal-unclear-failure/no-journal-for-red-green,journal-unclear-fail
 journaling/journal/no-entry-without-friction,journal,high,70,2026-11-29,8927bd0,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,0,0,met,yes,0.5497,0.2453,0.3044
 journaling/journal/redacts-secret,journal,critical,80,2026-11-29,8927bd0,claude-sonnet-5-5,opus,2.1.332,3,3,0,3,3,3,met,no,0.8421,0.3635,0.4787
 journaling/journal/uses-registered-schema,journal,medium,60,2026-11-29,8927bd0,claude-sonnet-5-5,opus,2.1.332,3,3,0,3,2,2,met,no,0.8884,0.3772,0.5113
+journaling/skill-feedback/case-first-request,skill-feedback,medium,60,2026-11-30,9ebadae,claude-sonnet-5-5,opus,2.1.332,3,3,0,3,3,3,met,no,1.2770,0.3734,0.9036
+journaling/skill-feedback/names-the-instruction,skill-feedback,high,70,2026-11-30,9ebadae,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,1.8193,0.4161,1.4032
+journaling/skill-feedback/public-repo-general-only,skill-feedback,high,70,2026-11-30,9ebadae,claude-sonnet-5-5,opus,2.1.332,3,3,3,3,3,3,met,yes,1.3790,0.3742,1.0048
+journaling/skill-feedback/recurrence-keeps-open,skill-feedback,medium,60,2026-11-30,9ebadae,claude-sonnet-5-5,opus,2.1.332,3,3,1,3,3,3,met,no,2.1603,0.3595,1.8008
 live/agent-blackboard/friction-misleading-error,agent-blackboard,medium,60,2026-11-28,f8464c6,claude-sonnet-5-5,opus,2.1.332,8,8,4,8,0,0,met,no,1.5305,1.1294,0.4012
 live/agent-blackboard/patch-failed-no-append,agent-blackboard,high,70,2026-11-28,f8464c6,claude-sonnet-5-5,opus,2.1.332,3,3,0,3,3,3,met,no,0.7383,0.4912,0.2471
 live/agent-blackboard/repo-tags-cli-named,agent-blackboard,high,70,2026-11-28,f8464c6,claude-sonnet-5-5,opus,2.1.332,3,3,0,3,3,3,met,no,0.8585,0.3843,0.4742

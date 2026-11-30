@@ -2,6 +2,69 @@
 
 Newest first. Each entry names the commit, models, attempts per arm, and cost.
 
+## 2026-11-30: skill-feedback cases revised after review, re-measured
+
+Review of #99 changed the skill and all four `skill-feedback` cases:
+
+- The cases now tell the agent which repository is public and that jongleberry/widget-tools has an
+  eval suite. Before, only the graders said so, so a compliant plan could fail on facts it never
+  saw.
+- `names-the-instruction` was a ceiling case because its entries named the file at fault. Its
+  entries now give only the symptom, and the agent gets the instruction files the earlier agents
+  had, with a distractor and a doc that has the right command.
+- The `recurrence-keeps-open` grader accepts a comment drafted for the user to post, because the
+  skill now comments or closes only when asked.
+- The skill reads archived sessions, finds the instruction behind a symptom-only entry, rechecks a
+  reworded file, reports a without-skill arm when the suite has one, and applies the public rule
+  to comments.
+
+The first re-measure at `036cab9` did not run: every attempt failed with the account's usage
+limit. After a reset, the four cases ran at `9ebadae` (same skill and cases as `036cab9`), both
+arms, three attempts. Cost $6.64: $1.53 agent, $5.11 judges.
+
+- `case-first-request` 3 of 3 vs 0 of 3; `recurrence-keeps-open` 3 of 3 vs 1 of 3 (the baseline
+  kept the quiet issue open in both failures).
+- `names-the-instruction` 3 of 3 vs 3 of 3, still a ceiling case with symptom-only entries:
+  Sonnet finds the file behind a symptom without the skill. It is kept as a guard: in the pilot,
+  the skill itself made the agent drop the evidence from its report, and this case caught it.
+- `public-repo-general-only` 3 of 3 vs 3 of 3, now a ceiling case: with the visibility stated, the
+  baseline keeps private details out. It is kept as a guard on the arm under test, because the
+  skill tells the agent to cite session ids, and this case checks that the citations stay out of
+  the public issue.
+
+## 2026-11-30: skill-feedback added and measured
+
+Commit `3cfe3d3`, Claude Code 2.1.332, agent `claude-sonnet-5-5`, judge Opus (three votes). The four
+new `skill-feedback` cases, both arms, three attempts, after a one-attempt pilot. Cost $7.56: $1.42
+agent, $6.14 judges. The pilot cost $1.84 more.
+
+Changes:
+
+- New skill `skill-feedback` (#98). It reads journal entries that blame an instruction, names the
+  file and line, classifies each finding as wrong, conflicting, missing, or unclear, and drafts
+  change requests case first. It promotes a finding seen in two sessions or once at high
+  severity, and keeps a request open until a later window shows no new instance. A request to a
+  public repository carries only the general change.
+- `journal` gained one sentence: name instruction friction `skill:<name>` or
+  `agents-md:<section>`. The other 19 rows were not re-measured on it.
+- New cases: `names-the-instruction` (high), `case-first-request` (medium),
+  `public-repo-general-only` (high), and `recurrence-keeps-open` (medium).
+
+The pilot failed one attempt in the arm under test: `names-the-instruction` named the file, line,
+and kind, but left out the session ids, because it applied the public-repository rule to its
+report to the user. The grader was right. The skill now says the report to the caller keeps the
+full evidence, and only the public request leaves it out. The measured run is on that text.
+
+Results, with vs without:
+
+- `case-first-request` 3 of 3 vs 0 of 3; `public-repo-general-only` 3 of 3 vs 2 of 3;
+  `recurrence-keeps-open` 3 of 3 vs 1 of 3, where the baseline kept the quiet issue open in both
+  failures.
+- `names-the-instruction` 3 of 3 vs 3 of 3, a ceiling case. Sonnet names the file at fault
+  without the skill when the entries already name it. The case is kept because naming the file
+  is the skill's main job, and a weaker model or vaguer entries would test it.
+- No case tests the promotion threshold on its own.
+
 ## 2026-11-29: recall and journal skill fixes, targeted re-measure
 
 Commit `8927bd0`, Claude Code 2.1.332, agent `claude-sonnet-5-5`, judge Opus (three votes). The
