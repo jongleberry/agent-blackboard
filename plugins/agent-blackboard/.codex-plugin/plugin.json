@@ -1,7 +1,7 @@
 {
   "name": "agent-blackboard",
   "version": "0.9.1",
-  "description": "A session-scoped entry stream for autonomous agents working unmonitored, for Codex.",
+  "description": "A session-scoped entry stream for autonomous agents, for Codex. Registers the MCP server only; the agent-journaling plugin in the ratchet-stack marketplace says when to journal and how to distill.",
   "author": {
     "name": "Jonathan Ong",
     "email": "jonathanrichardong@gmail.com",
@@ -11,7 +11,6 @@
   "repository": "https://github.com/jongleberry/agent-blackboard",
   "license": "MIT",
   "keywords": ["entries", "agent", "mcp", "retrospective", "codex"],
-  "skills": "./skills/",
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "agent-blackboard",

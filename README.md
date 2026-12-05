@@ -43,12 +43,10 @@ Of course, you can read the session logs as part of the distill process or as pa
 - `packages/server` — Lambda + DynamoDB service deployed with CloudFormation.
 - `packages/agent-blackboard` — published as `agent-blackboard`; client library, CLI,
   and MCP server.
-- `plugins/agent-blackboard` — Claude Code and Codex plugin with MCP registration, usage skill, and
-  `distill` skill.
-- `plugins/agent-journaling` — a separate, opinionated plugin of skills that tell an agent when to
-  journal friction (CI failures, unclear test failures, hard setup, ambiguous code, tool friction,
-  corrections) and how, and that turn friction an instruction caused into change requests for the
-  skill, `AGENTS.md`, rule, or doc at fault. See [its README](plugins/agent-journaling/README.md).
+- `plugins/agent-blackboard` — Claude Code and Codex plugin that registers the MCP server only. The
+  MCP tool descriptions and server instructions carry the usage contract. The opinionated skills
+  (when to journal, how to distill) live in the `agent-journaling` plugin in the
+  [`ratchet-stack`](https://github.com/jongleberry/ratchet-stack) marketplace.
 
 DynamoDB uses one table with multiple items: one metadata item per session and one item per entry.
 Entries are never stored in a nested array. Session metadata tracks `lastEntryAt`; each entry
@@ -101,7 +99,8 @@ export AGENT_BLACKBOARD_TOKEN=abb_sk_...
 
 ### Option 1: install the plugin (recommended)
 
-The plugin installs both the usage skill and the MCP server.
+The plugin registers the MCP server. To have agents journal friction and distill sessions, also install
+`agent-journaling@ratchet-stack` from the same marketplace.
 
 For Codex:
 
@@ -127,7 +126,7 @@ plugin is already active, `/reload-plugins` is unnecessary.
 
 ### Option 2: install only the MCP server
 
-This option exposes the MCP tools without installing the usage skill.
+This option exposes the MCP tools without the plugin.
 
 For Codex, add this to `~/.codex/config.toml` (or to `.codex/config.toml` in a trusted project):
 

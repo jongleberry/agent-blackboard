@@ -4,51 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { sendJson, startHttpFixture } from '../__tests__/http-fixture.mjs'
 import type { SnapshotExportResult, SnapshotPartitionResult } from '../client/snapshot-types.mjs'
 import { dispatchTool } from './dispatch.mjs'
-import { ENTRY_TOOLS } from './schemas.mjs'
 
-const REPO_ROOT = new URL('../../../../', import.meta.url)
-const SKILL_PATH = new URL('plugins/agent-blackboard/skills/distill/SKILL.md', REPO_ROOT)
-const REF_PATH = new URL(
-  'plugins/agent-blackboard/skills/distill/references/output-schema.md',
-  REPO_ROOT,
-)
 const FIXTURE_PATH = new URL('../__tests__/fixtures/distill-snapshot.jsonl', import.meta.url)
 
-describe('plugin distill skill', () => {
-  it('ships valid skill metadata, references, and real MCP tool names in the plugin', async () => {
-    const skillText = await readFile(SKILL_PATH, 'utf8')
-    const refText = await readFile(REF_PATH, 'utf8')
-    const claudePlugin = JSON.parse(
-      await readFile(new URL('.claude-plugin/plugin.json', REPO_ROOT), 'utf8'),
-    ) as { skills: string }
-    const codexPlugin = JSON.parse(
-      await readFile(
-        new URL('plugins/agent-blackboard/.codex-plugin/plugin.json', REPO_ROOT),
-        'utf8',
-      ),
-    ) as { skills: string }
-
-    expect(claudePlugin.skills).toBe('./plugins/agent-blackboard/skills/')
-    expect(codexPlugin.skills).toBe('./skills/')
-    expect(skillText).toMatch(/^---\nname: distill\ndescription: (.+)\n---/)
-    const description = /^---\nname: distill\ndescription: (.+)\n---/.exec(skillText)![1]!
-    expect(description.length).toBeLessThanOrEqual(400)
-    expect(skillText).toContain('references/output-schema.md')
-    expect(refText).toContain('"followUps"')
-
-    const mcpToolNames = new Set(ENTRY_TOOLS.map((tool) => tool.name))
-    for (const toolName of [
-      'snapshot_export',
-      'snapshot_partition',
-      'snapshot_cleanup',
-      'session_search',
-      'session_archive',
-    ]) {
-      expect(mcpToolNames.has(toolName)).toBe(true)
-      expect(skillText).toContain(toolName)
-    }
-  })
-
+describe('snapshot sequence over MCP', () => {
   it('runs the MCP snapshot export, partition, session verification/archive, and cleanup sequence with zero leftover files', async () => {
     const recordedSnapshot = await readFile(fileURLToPath(FIXTURE_PATH), 'utf8')
     const archivedIds: string[] = []
