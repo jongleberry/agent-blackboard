@@ -31,6 +31,15 @@ Usage:
 
 Omitted session ids and agents resolve from the harness environment (CLAUDE_CODE_SESSION_ID,
 CODEX_THREAD_ID, CURSOR_SESSION_ID, GROK_SESSION_ID) or <worktree>/.local/<harness>-session-id.
+Sessions are explicit: create one before appending, with the actual --agent and --version. A subagent
+gets its own session with --parent-session-id set to its direct parent; a root omits it. Never rely on
+an omitted id for subagents. One writer per session. Entries are append-only (append a new one to
+correct); --source-event-id makes a retry of the same entry a no-op and rejects a different entry that
+reuses it. Entry data is JSON; --schema validates it. Tag repository work with data.repositories (sorted,
+deduplicated, lowercase owner/name; the session's is the cumulative union, an entry's lists only its
+own): read the session (sessions get), merge, sessions patch the whole array, and append only after the
+patch succeeds. Archival is one-time; entries stay appendable. snapshot partition never splits a
+session and lists oversized ones; snapshot cleanup needs the token export printed.
 Interactive root Codex: --root-codex creates or reuses the worktree id; --new-root-codex-session rotates it.
 
 Env:

@@ -16,7 +16,6 @@ execution:
       Edit,
       Glob,
       Grep,
-      Skill,
       mcp__plugin_agent-blackboard_agent-blackboard__session_create,
       mcp__plugin_agent-blackboard_agent-blackboard__session_ensure,
       mcp__plugin_agent-blackboard_agent-blackboard__session_search,

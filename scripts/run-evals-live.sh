@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Runs the live eval suite (evals/live/): the installed plugin, skills plus its MCP server,
+# Runs the live eval suite (evals/live/): the installed plugin (its MCP server: tool descriptions and server instructions),
 # against the agent-blackboard CLI alone. Sonnet runs the cases, Opus judges them.
 # Usage: scripts/run-evals-live.sh [tag ...]   Extra `claude plugin eval` flags go in EVAL_FLAGS.
 #

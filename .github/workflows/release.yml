@@ -91,8 +91,7 @@ jobs:
           git add packages/agent-blackboard/package.json pnpm-lock.yaml \
             .claude-plugin/plugin.json plugins/agent-blackboard/.codex-plugin/plugin.json \
             README.md docs/agent-hosts.md plugins/agent-blackboard/.claude-mcp.json \
-            plugins/agent-blackboard/.mcp.json \
-            plugins/agent-blackboard/skills/agent-blackboard/SKILL.md
+            plugins/agent-blackboard/.mcp.json
           git commit -m "chore(release): agent-blackboard v$VERSION"
           git tag -a "v$VERSION" -m "v$VERSION"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
