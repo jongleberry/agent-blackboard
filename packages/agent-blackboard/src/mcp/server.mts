@@ -3,6 +3,7 @@ import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js'
 import { formatError } from '../format-error.mjs'
 import { dispatchTool } from './dispatch.mjs'
+import { SERVER_INSTRUCTIONS } from './instructions.mjs'
 import { ENTRY_TOOLS } from './schemas.mjs'
 import type { CallToolResult } from '@modelcontextprotocol/sdk/types.js'
 import type { ClientConfig } from '../client/types.mjs'
@@ -20,7 +21,10 @@ export function createMcpServer(
   config: ClientConfig,
   resolution?: SessionResolutionContext,
 ): Server {
-  const server = new Server(SERVER_INFO, { capabilities: { tools: {} } })
+  const server = new Server(SERVER_INFO, {
+    capabilities: { tools: {} },
+    instructions: SERVER_INSTRUCTIONS,
+  })
 
   server.setRequestHandler(ListToolsRequestSchema, async () => ({ tools: ENTRY_TOOLS }))
 

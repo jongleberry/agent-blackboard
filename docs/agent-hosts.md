@@ -1,7 +1,7 @@
 # Agent hosts
 
-The plugin registers the `agent-blackboard` stdio MCP server and a usage skill for Claude Code and
-Codex. It has no session hook. Pass explicit ids where you can: the service never infers ids. When a
+The plugin registers the `agent-blackboard` stdio MCP server for Claude Code and
+Codex; the tool descriptions and server instructions carry the usage contract. It has no session hook. Pass explicit ids where you can: the service never infers ids. When a
 tool call omits `sessionId`, the MCP server resolves it from its own harness environment or
 per-worktree file (see [session-id resolution](session-id-resolution.md)).
 

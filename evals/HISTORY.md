@@ -2,6 +2,24 @@
 
 Newest first. Each entry names the run's commit, models, attempts, and cost.
 
+## 2026-12-10: skills removed; suites cut to the live agent-blackboard cases
+
+- No run. The `agent-blackboard` and `distill` skills and the `agent-journaling` plugin moved to
+  the `ratchet-stack` marketplace, and the usage contract moved into the MCP tool descriptions and
+  the server `instructions`.
+- Deleted the plan-only suite (`evals/agent-blackboard/`, `evals/distill/`, `evals/generate.py`,
+  `scripts/run-evals.sh`): its arms were skills on and off, and no skill remains here. The MCP
+  server does not run in a plan-only case, so both arms would see the same tool list.
+- Deleted the journaling suite (`evals/journaling/`, `scripts/run-evals-journaling.sh`) and the live
+  `distill` case: they test skills that moved, and their cases moved with them.
+- Deleted the live `friction-misleading-error` case: it measured whether the skill loaded and
+  recorded friction, which is the journaling policy now owned by `agent-journaling`.
+- Kept the four live `agent-blackboard` cases: they test the contract (patch before append, direct
+  parent, no append after a failed patch) that the MCP descriptions now carry. The arms are now the
+  plugin's MCP server vs. the CLI alone. The generator no longer allows the `Skill` tool or writes
+  `skill-fired` graders, and `scripts/eval-summary.py` drops the `loaded` columns. Their rows in
+  `cases.csv` are marked "not re-measured": they were measured with the skill.
+
 ## 2026-12-06: chunk readers prove they reached the trailer (PR #105), not re-measured
 
 - No run. The `distill` skill and its output-schema reference changed after the run below, from

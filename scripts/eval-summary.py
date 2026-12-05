@@ -1,16 +1,11 @@
 #!/usr/bin/env python3
 """Records a `claude plugin eval` results file in evals/cases.csv and rebuilds the README table.
 
-Usage: [EVAL_COMMIT=<sha>] scripts/eval-summary.py [evals/results/latest.json]
-       scripts/eval-summary.py evals/results/live-latest.json   (the live suite, evals/live/)
-       scripts/eval-summary.py evals/results/journaling-latest.json   (evals/journaling/)
+Usage: [EVAL_COMMIT=<sha>] scripts/eval-summary.py evals/results/live-latest.json
 
-An attempt passes when every grader but `skill-fired` passed; `loaded` counts the attempts where
-`skill-fired` passed. Only the rows of the cases the run covered are replaced. A run with no
-without-plugin arm keeps the row's earlier without-plugin result. The table between the
-`eval-table` markers in evals/README.md is rebuilt from the plan-only rows of the CSV, the one
-between the `eval-live-table` markers from the `live/` rows, and the one between the `eval-table`
-markers in evals/journaling/README.md from the `journaling/` rows.
+An attempt passes when every grader passed. Only the rows of the cases the run covered are
+replaced. A run with no without-plugin arm keeps the row's earlier without-plugin result. The
+table between the `eval-live-table` markers in evals/README.md is rebuilt from the CSV.
 """
 import csv
 import json
@@ -29,7 +24,7 @@ TARGETS = {"critical": 80, "high": 70, "medium": 60, "low": 50}
 COLUMNS = [
     "case", "skill", "priority", "target", "run_date", "commit", "agent_model", "judge_model",
     "harness_version", "with_passed", "with_attempts", "without_passed", "without_attempts",
-    "loaded", "loaded_passed", "verdict", "ceiling", "cost_total", "cost_agent", "cost_judge",
+    "verdict", "ceiling", "cost_total", "cost_agent", "cost_judge",
 ]
 
 
@@ -50,12 +45,8 @@ def rate(passes, n):
     return f"{round(100 * int(passes) / int(n))} [{round(100 * low)}-{round(100 * high)}], {passes} of {n}"
 
 
-def loaded(run):
-    return any(g["name"] == "skill-fired" and g["passed"] for g in run["graders"])
-
-
 def passed(run):
-    graders = [g for g in run["graders"] if g["name"] != "skill-fired"]
+    graders = run["graders"]
     return run.get("error") is None and bool(graders) and all(g["passed"] for g in graders)
 
 
@@ -86,34 +77,23 @@ def write_rows(rows):
             writer.writerow({column: rows[name].get(column, "") for column in COLUMNS})
 
 
-GROUPS = ("live", "journaling")
-
-
-def group_of(name):
-    first = name.split("/")[0]
-    return first if first in GROUPS else ""
-
-
-def table(rows, group):
-    with_arm, without_arm = ("With plugin", "CLI only") if group == "live" else ("With skill", "Without")
+def table(rows):
     lines = [
-        f"| Case | Priority | {with_arm} | {without_arm} | Loaded | Verdict |",
-        "| ---- | -------- | ---------- | ------- | ------ | ------- |",
+        "| Case | Priority | With plugin | CLI only | Verdict |",
+        "| ---- | -------- | ----------- | -------- | ------- |",
     ]
-    for name in sorted(name for name in rows if group_of(name) == group):
+    for name in sorted(rows):
         row = rows[name]
         ceiling = " (ceiling)" if row["ceiling"] == "yes" else ""
-        loads = f"{row['loaded']} of {row['with_attempts']}" if row["loaded"] else "—"
         lines.append(
             f"| `{name}` | {row['priority']} | {rate(row['with_passed'], row['with_attempts'])} "
-            f"| {rate(row['without_passed'], row['without_attempts'])} | {loads} "
-            f"| {row['verdict']}{ceiling} |"
+            f"| {rate(row['without_passed'], row['without_attempts'])} | {row['verdict']}{ceiling} |"
         )
     return "\n".join(lines)
 
 
 def main():
-    path = sys.argv[1] if len(sys.argv) > 1 else "evals/results/latest.json"
+    path = sys.argv[1] if len(sys.argv) > 1 else "evals/results/live-latest.json"
     data = json.load(open(path))
     # EVAL_COMMIT names the commit a run measured when HEAD has moved on since.
     commit = os.environ.get("EVAL_COMMIT") or subprocess.run(
@@ -130,11 +110,10 @@ def main():
         every = runs + without
         total = sum(run.get("costUsd") or 0 for run in every)
         judge = sum(run.get("judgeCostUsd") or 0 for run in every)
-        fired = [run for run in runs if loaded(run)]
         row = {"without_passed": "", "without_attempts": "", "ceiling": ""} | rows.get(name, {})
         row |= {
             "case": name,
-            "skill": name.removeprefix(group_of(name) + "/").split("/")[0],
+            "skill": name.removeprefix("live/").split("/")[0],
             "priority": priority,
             "target": str(target),
             "run_date": data["startedAt"][:10],
@@ -144,8 +123,6 @@ def main():
             "harness_version": data.get("claudeVersion", ""),
             "with_passed": str(wins),
             "with_attempts": str(len(runs)),
-            "loaded": str(len(fired)),
-            "loaded_passed": str(sum(map(passed, fired))),
             "verdict": "met" if runs and wins >= math.ceil(target * len(runs) / 100) else "missed",
             "cost_total": f"{total:.4f}",
             "cost_agent": f"{total - judge:.4f}",
@@ -159,15 +136,10 @@ def main():
         rows[name] = row
     write_rows(rows)
 
-    for readme, marker, group in (
-        (README, "eval-table", ""),
-        (README, "eval-live-table", "live"),
-        (README.parent / "journaling" / "README.md", "eval-table", "journaling"),
-    ):
-        text = readme.read_text()
-        block = f"<!-- {marker}:start -->\n{table(rows, group)}\n<!-- {marker}:end -->"
-        pattern = rf"<!-- {marker}:start -->.*<!-- {marker}:end -->"
-        readme.write_text(re.sub(pattern, lambda _: block, text, flags=re.S))
+    text = README.read_text()
+    block = f"<!-- eval-live-table:start -->\n{table(rows)}\n<!-- eval-live-table:end -->"
+    pattern = r"<!-- eval-live-table:start -->.*<!-- eval-live-table:end -->"
+    README.write_text(re.sub(pattern, lambda _: block, text, flags=re.S))
 
     print(f"Started {data['startedAt']}, Claude Code {data.get('claudeVersion')}, ${data['costUsd']:.2f}.")
     for case in data["cases"]:

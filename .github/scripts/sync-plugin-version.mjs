@@ -14,8 +14,6 @@ const packageReferencePaths = [
   'docs/agent-hosts.md',
   'plugins/agent-blackboard/.claude-mcp.json',
   'plugins/agent-blackboard/.mcp.json',
-  'plugins/agent-blackboard/skills/agent-blackboard/SKILL.md',
-  'plugins/agent-blackboard/skills/distill/SKILL.md',
 ]
 const packageReference = /agent-blackboard@v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/g
 const stale = []

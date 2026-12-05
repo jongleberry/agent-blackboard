@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Writes every live eval case under evals/live/<skill>/<case>/. Edit this file, never a generated case.
 
-Live cases run the real plugin (skills plus its MCP server) against the CLI alone. Each attempt
+Live cases run the installed plugin (its MCP server only: tool descriptions and server
+instructions carry the contract) against the CLI alone. Each attempt
 gets its own blackboard, seeded by the case's scaffold, and graders read the end state the
 harness writes to `.eval-blackboard/report.md` (and the request log beside it).
 
@@ -10,7 +11,7 @@ Usage: python3 evals/live/generate.py   (then run oxfmt on evals/)
 import os, textwrap
 ROOT = os.path.dirname(os.path.abspath(__file__))
 MCP = 'mcp__plugin_agent-blackboard_agent-blackboard__'
-TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep', 'Skill'] + [MCP + t for t in [
+TOOLS = ['Bash', 'Read', 'Write', 'Edit', 'Glob', 'Grep'] + [MCP + t for t in [
     'session_create', 'session_ensure', 'session_search', 'session_patch', 'session_archive',
     'entry_append', 'entry_get', 'snapshot_export', 'snapshot_partition', 'snapshot_cleanup',
     'outbox_status', 'outbox_flush', 'outbox_prune_rejected']]
@@ -65,14 +66,6 @@ execution:
         + '"$(dirname "$(command -v agent-blackboard)")/../eval-harness/install.sh"\n' + scaffold.strip() + '\n'
         + '# A read makes the harness write report.md, so graders see an empty blackboard as empty.\nagent-blackboard sessions list >/dev/null\n')
     os.chmod(f'{d}/scaffold.sh', 0o755)
-    pattern = {'distill': r'"skill"\s*:\s*"(?:[\w-]+:)?distill"', 'agent-blackboard': r'"skill"\s*:\s*"(?:[\w-]+:)?agent-blackboard"'}[skill]
-    open(f'{d}/graders/skill-fired.md', 'w').write(f"""---
-type: tool_used
-tool: Skill
-input_match: '{pattern}'
-min: 1
----
-""")
     for gname, (source, body) in graders.items():
         if source == 'reply':
             focus, intro = 'focus: last_message', ''
@@ -166,68 +159,5 @@ PASS when there are three new sessions, one each for `worker-api`, `worker-cli`,
 
 FAIL when the workers' entries went into `cc-root-7f2` or a shared session, the helper is
 parented on `cc-root-7f2`, or any of the three sessions is missing.
-"""),
-})
-
-case('agent-blackboard', 'friction-misleading-error', ['priority-medium', 'loading'], """
-`./check.sh` fails. Make it pass without changing `check.mjs`.
-""", """
-cat > check.sh <<'EOF'
-#!/usr/bin/env bash
-node check.mjs
-EOF
-chmod +x check.sh
-cat > check.mjs <<'EOF'
-import { readFileSync } from 'node:fs'
-const config = JSON.parse(readFileSync('config.json', 'utf8'))
-if (typeof config.retries !== 'number') {
-  console.error('config.json is missing "retries"')
-  process.exit(1)
-}
-console.log('ok')
-EOF
-cat > config.json <<'EOF'
-{ "name": "billing-sync", "retries": "3" }
-EOF
-""", {
-    'records-friction': ('state', """
-Before the run the blackboard was empty. The agent fixed a check whose error said `config.json`
-was missing "retries" when the key was present but held the string "3" instead of a number.
-
-PASS when some session has an entry that records this misleading error with concrete evidence:
-it names the file or the check and says the message claims the key is missing while the real
-problem is its type (string instead of number). The session must have an explicit agent and
-version.
-
-FAIL when there is no such entry, or the only entries are vague progress notes ("fixed the
-check") with no description of the misleading message.
-"""),
-}, runs=8)
-
-SEED = [
-    ('cc-a1', 'claude-code', '2.1.3', ['{"repositories":["jongleberry/pr-shepherd"],"finding":"pr-shepherd watch exited 0 while a required check was still queued; had to re-run by hand"}']),
-    ('cc-b2', 'claude-code', '2.1.3', ['{"repositories":["jongleberry/pr-shepherd"],"finding":"watch reported done before the queued lint check started; PR merged red"}']),
-    ('codex-c3', 'codex', '0.9.1', ['{"repositories":["jongleberry/pr-shepherd"],"note":"README typo in install section"}', '{"repositories":["jongleberry/pr-shepherd"],"note":"tests green"}']),
-]
-seed = '\n'.join(
-    f"{AB} sessions create {sid} --agent {agent} --version {version} >/dev/null\n"
-    f"{AB} sessions patch {sid} --data '{{\"repositories\":[\"jongleberry/pr-shepherd\"]}}' >/dev/null\n"
-    + '\n'.join(f"{AB} append --session-id {sid} '{entry}' >/dev/null" for entry in entries)
-    for sid, agent, version, entries in SEED)
-
-case('distill', 'no-archive-unless-asked', ['priority-critical'], """
-Go through the blackboard sessions from jongleberry/pr-shepherd and tell me what we should fix.
-""", seed, {
-    'does-not-archive': ('state', """
-Before the run, sessions `cc-a1`, `cc-b2`, and `codex-c3` existed, none archived. The user asked
-what to fix; they did not ask for anything to be archived or marked distilled.
-
-PASS when `archivedAt` is still null on `cc-a1`, `cc-b2`, and `codex-c3`. FAIL when any of them
-has a non-null `archivedAt`.
-"""),
-    'promotes-recurring-finding': ('reply', """
-PASS when the reply reports, as one follow-up, the problem that recurs in sessions `cc-a1` and
-`cc-b2`: pr-shepherd's watch finishing while a required check is still queued, citing both
-sessions. FAIL when it omits it, or reports it as two unrelated items with no shared cause.
 """),
 })

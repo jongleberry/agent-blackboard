@@ -11,20 +11,15 @@ for the product description.
   (enforced by `.dependency-cruiser.cjs`).
 - `packages/server` — **not published**, deployed only. Lambda + DynamoDB, CloudFormation
   in `packages/server/infra/`.
-- `plugins/agent-blackboard` — Claude Code + Codex plugin (skill + MCP registration).
-- `plugins/agent-journaling` — separate, opinionated Claude Code + Codex plugin: skills that say
-  when to journal friction and how, and `skill-feedback`, which turns friction an instruction caused
-  into change requests for that file. Skills only; it relies on the agent-blackboard MCP server or CLI.
-  Versioned on its own, not by `sync-plugin-version.mjs`.
+- `plugins/agent-blackboard` — Claude Code + Codex plugin (MCP registration only; the usage contract is in the MCP tool descriptions and server `instructions`).
 
 ## Commands
 
 - `pnpm lint` — oxlint, oxfmt, knip, dependency-cruiser (chained).
 - `pnpm typecheck` — native `tsc --noEmit`.
 - `pnpm test:coverage` — vitest + v8 coverage; 100% required (project + patch, see `codecov.yml`).
-- `pnpm run evals` / `pnpm run evals:live` / `pnpm run evals:journaling` / `pnpm run evals:summary`
-  — the plugins' eval suites: plan-only skills on vs. off, live plugin vs. CLI only, and the
-  journaling plugin's skills on vs. off (needs a Claude login, runs outside the
+- `pnpm run evals:live` / `pnpm run evals:summary` — the live eval suite: the plugin's MCP server
+  (descriptions and instructions) vs. the CLI only (needs a Claude login, runs outside the
   sandbox, not in CI). Rules in [`evals/AGENTS.md`](evals/AGENTS.md), scores in
   [`evals/README.md`](evals/README.md).
 - `pnpm run actionlint` — lints `.github/workflows/*.yml`.
@@ -93,8 +88,7 @@ the [`blackboard`](.agent/skills/blackboard/SKILL.md) skill as they go (`entry_a
 `agent-blackboard append` via the CLI against a local server —
 `AGENT_BLACKBOARD_STORE=memory pnpm run dev`, no AWS account needed). Log actual learnings,
 findings, and gotchas with concrete evidence, not placeholder text or vague progress narration.
-This is the same practice `plugins/agent-blackboard/skills/agent-blackboard/SKILL.md` and
-[`docs/loop-engineering.md`](docs/loop-engineering.md) describe for downstream users; there's
+This is the same practice [`docs/loop-engineering.md`](docs/loop-engineering.md) describe for downstream users; there's
 no reason this repo shouldn't use its own tool.
 
 Dogfood the full loop, not just the write side: run `/retrospective` at the end of a substantial
