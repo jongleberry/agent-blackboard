@@ -90,6 +90,10 @@ targets: critical 1 of 1, high 6 of 7, medium 2 of 2. Every row comes from this 
 `no-archive-unless-asked`, re-measured in both arms at `eb6685e` after its prompt changed ($1.55:
 $0.40 agent, $1.14 judges). See [`HISTORY.md`](HISTORY.md) for earlier runs.
 
+Not re-measured since PR #105 (2026-12-05), which chunks oversized sessions: that change rewrote
+the `snapshot_partition` tool description in every plan-only prompt and the `oversized` result in
+`distill/oversized-session-reported`, so no row below reflects it yet.
+
 <!-- eval-table:start -->
 
 | Case                                               | Priority | With skill           | Without              | Loaded | Verdict          |

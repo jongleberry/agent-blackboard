@@ -2,6 +2,19 @@
 
 Newest first. Each entry names the run's commit, models, attempts, and cost.
 
+## 2026-12-05: oversized sessions chunked (PR #105), not re-measured
+
+- No run. Evals need a Claude login outside the sandbox.
+- What changed: `snapshot_partition` writes an oversized session alone as byte-bounded chunk
+  files and reports `chunked` and `chunks` on each `oversized` item. The `distill` skill sends one
+  reader per chunk, may archive a session once every chunk was read, and keeps the `entry_get`
+  reader only for a `chunked: false` session or a failed chunk read. The `snapshot_partition`
+  description in `SYS` changed to match, so every plan-only case's tool list changed.
+  `oversized-session-reported` now shows `cc-w2` as `chunked: false, chunks: []`, so it still
+  tests the `entry_get` fallback; its graders are unchanged in substance. No case covers the
+  chunked path yet.
+- Result: none. Every plan-only row in `README.md` is from before this change.
+
 ## 2026-11-29: `no-archive-unless-asked` asks for the expected fixes
 
 - Commit `eb6685e`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. This case only,
