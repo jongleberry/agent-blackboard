@@ -17,7 +17,7 @@ const packageReferencePaths = [
   'plugins/agent-blackboard/skills/agent-blackboard/SKILL.md',
   'plugins/agent-blackboard/skills/distill/SKILL.md',
 ]
-const packageReference = /agent-blackboard@\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/g
+const packageReference = /agent-blackboard@v?\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/g
 const stale = []
 
 for (const pluginPath of pluginPaths) {
