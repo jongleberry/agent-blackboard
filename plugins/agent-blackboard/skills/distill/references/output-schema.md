@@ -67,16 +67,20 @@ Do not call session_archive, snapshot_cleanup, file tickets, or edit repository 
 ## Chunk reader prompt
 
 A chunk file of an `oversized` session (`chunks[]`) has the same layout as a partition file: a
-header, one session line, a run of that session's entries, and a summary or manifest line naming
-`chunk: { index, total }`. Give each chunk to its own small-model reader with the partition prompt
-above, with this line added:
+digest header (raw chunks have none), one session line, a run of that session's entries, and a
+summary or manifest line naming `chunk: { index, total }`. Give each chunk to its own small-model
+reader with the partition prompt above, with these lines added:
 
 ```text
 This file is chunk <index>/<total> of the single session <id>; other chunks hold its other entries.
+Read to the file's last line and add "chunk": { "index", "total" } to your JSON object, copied from
+that line. If you cannot reach the last line, return { "chunk": null, "observations": [] }.
 ```
 
-Merge the readers' observations for that session. If any chunk read fails, treat the session as
-unread: fall back to the oversized-session prompt below.
+A chunk counts as read only when its reply's `chunk` equals the `chunks[]` item's `index` and
+`total`. Hold the session's chunk observations until every chunk is read, then merge them. If any
+chunk fails or does not match, discard all of that session's chunk observations, so none reach a
+follow-up or count twice, and fall back to the oversized-session prompt below.
 
 ## Oversized-session prompt
 

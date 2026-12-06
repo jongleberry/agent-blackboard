@@ -2,6 +2,15 @@
 
 Newest first. Each entry names the run's commit, models, attempts, and cost.
 
+## 2026-12-06: chunk readers prove they reached the trailer (PR #105), not re-measured
+
+- No run. The `distill` skill and its output-schema reference changed after the run below, from
+  review: a chunk reader must copy the trailer's `chunk: { index, total }` into its reply, a chunk
+  counts as read only when that matches, and a session's chunk observations are held until every
+  chunk is read and discarded if any fails. The user chose this rule over never archiving chunked
+  sessions. No case reaches the chunk text, and no prompt or grader changed.
+- Result: none. The `distill/*` rows in `README.md` predate this text.
+
 ## 2026-12-06: full plan-only suite after chunking oversized sessions (PR #105)
 
 - Commit `d12fd73`, Claude Code 2.1.337. Agent `claude-sonnet-5-5`, judge Opus. All 10 cases, both

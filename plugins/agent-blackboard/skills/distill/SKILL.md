@@ -64,9 +64,12 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
    written, in order, as byte-bounded chunk files in `chunks` (`path`, `index`, `total`). Do not
    raise `maxBytes` past what a small model can read. For each chunk, dispatch one small-model
    reader with the partition prompt plus the chunk note in the
-   [output schema reference](references/output-schema.md), and merge the chunk readers'
-   observations per session. A session whose chunks were all read counts as distilled, like a
-   partitioned one. When `chunked` is false, or any chunk read fails, dispatch one more small-model
+   [output schema reference](references/output-schema.md). A chunk counts as read only when its
+   reader returns the `chunk` its file's last line names and that matches the item's `index` and
+   `total`. Hold each session's chunk observations until every chunk is read, then merge them. A
+   session whose chunks were all read counts as distilled, like a partitioned one. When any chunk
+   fails or does not match, discard all of that session's chunk observations. When `chunked` is
+   false, or a chunk failed, dispatch one more small-model
    reader with the oversized-session prompt in that reference: it reads the session once with
    `entry_get`, applies the sweep's repository filter itself, and reports `read: false` if the read
    fails or the session does not fit. List each such session in `oversizedSessions`, and never

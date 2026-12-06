@@ -51,7 +51,7 @@ returning `{ "directory", "partitions", "oversized", "cleanupToken" }`. A sessio
 in `oversized` as `{ "sessionId", "entries", "bytes", "chunked", "chunks" }` (`bytes` is its size in
 the partition format). It is written alone as read-only chunk files
 `<partition|digest>-oversized-<n>-<k>.jsonl` in the same directory (`n` numbers the oversized
-session, `k` the chunk): each holds the format header, the session line, a contiguous run of its
+session, `k` the chunk): each holds the digest header (raw chunks have none), the session line, a contiguous run of its
 entries in order, and a trailer naming `chunk: { index, total }`, and none exceeds `maxBytes`. Each
 `chunks` item is `{ "path", "counts", "checksum", "manifest", "index", "total" }`. When one entry
 cannot fit a chunk by itself, no chunk file is written and the item is `"chunked": false` with

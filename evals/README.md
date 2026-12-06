@@ -89,7 +89,9 @@ attempts per arm. Cost $13.63: $3.49 for the agent and $10.14 for the judges, ab
 attempt. 9 of 10 cases met their targets: critical 1 of 1, high 6 of 7, medium 2 of 2. See
 [`HISTORY.md`](HISTORY.md) for earlier runs.
 
-No case yet covers the chunked path of `snapshot_partition`.
+No case yet covers the chunked path of `snapshot_partition`. After this run the `distill` skill's chunk-reading text changed
+(chunk readers must echo the trailer's `chunk`; partial chunk results are discarded), so the
+`distill/*` rows are not re-measured against it; no case reaches that text.
 
 <!-- eval-table:start -->
 
