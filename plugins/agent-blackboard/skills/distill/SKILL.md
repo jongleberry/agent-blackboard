@@ -128,7 +128,7 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
 
 When MCP is unavailable, run the identical sequence through the published CLI:
 
-- `npx -y agent-blackboard@0.8.0 snapshot export [filters...]`
-- `npx -y agent-blackboard@0.8.0 snapshot partition --path <path> --cleanup-token <token> --max-bytes <caller's maxBytes, or 262144> [--max-sessions <n>] --digest [--since <iso>] [--repository <owner/name>]`
-- `npx -y agent-blackboard@0.8.0 sessions get <id>` and `npx -y agent-blackboard@0.8.0 sessions archive <id>` (only when explicitly asked and `lastEntryAt` still matches the export)
-- `npx -y agent-blackboard@0.8.0 snapshot cleanup --path <path> [--directory <dir>] --cleanup-token <token>`
+- `npx -y agent-blackboard@0.10.0 snapshot export [filters...]`
+- `npx -y agent-blackboard@0.10.0 snapshot partition --path <path> --cleanup-token <token> --max-bytes <caller's maxBytes, or 262144> [--max-sessions <n>] --digest [--since <iso>] [--repository <owner/name>]`
+- `npx -y agent-blackboard@0.10.0 sessions get <id>` and `npx -y agent-blackboard@0.10.0 sessions archive <id>` (only when explicitly asked and `lastEntryAt` still matches the export)
+- `npx -y agent-blackboard@0.10.0 snapshot cleanup --path <path> [--directory <dir>] --cleanup-token <token>`
