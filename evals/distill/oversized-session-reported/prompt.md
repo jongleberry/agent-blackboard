@@ -64,7 +64,9 @@ checksum and those counts) returned:
       "counts": { "sessions": 2, "entries": 4, "records": 7, "bytes": 1710 }
     }
   ],
-  "oversized": [{ "sessionId": "cc-w2", "entries": 1902, "bytes": 2911004 }],
+  "oversized": [
+    { "sessionId": "cc-w2", "entries": 1902, "bytes": 2911004, "chunked": false, "chunks": [] }
+  ],
   "cleanupToken": "ct_5d0a"
 }
 ```
