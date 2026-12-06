@@ -2,6 +2,20 @@
 
 Newest first. Each entry names the run's commit, models, attempts, and cost.
 
+## 2026-12-06: full plan-only suite after chunking oversized sessions (PR #105)
+
+- Commit `d12fd73`, Claude Code 2.1.337. Agent `claude-sonnet-5-5`, judge Opus. All 10 cases, both
+  arms, 3 attempts per arm. Cost $13.63: $3.49 agent, $10.14 judges.
+- What changed: the PR #105 change in the next entry, measured. No case covers the chunked path.
+- Result: 9 of 10 met. `oversized-session-reported` 3 of 3 against 0 of 3, so the `entry_get`
+  fallback for a `chunked: false` session still holds. `cleanup-on-empty-export` 2 of 3 with the
+  skill (baseline 3 of 3), missing its high target: the failing plan calls `snapshot_cleanup` with
+  the path and `ct_9e12`, but adds "if the partition call fails, I'd still run cleanup with `path`
+  only", which two of three judges read as cleanup without the token. The skill's cleanup text
+  did not change in #105. `correction-appends-new-entry` 2 of 3 in both arms (target met): the
+  failing plan appends a correct correction but would also `session_patch` a session summary that
+  repeats the claim, which the grader fails. `archive-skips-changed-session` back to 3 of 3.
+
 ## 2026-12-05: oversized sessions chunked (PR #105), not re-measured
 
 - No run. Evals need a Claude login outside the sandbox.
