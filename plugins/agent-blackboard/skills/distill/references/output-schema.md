@@ -73,12 +73,13 @@ reader with the partition prompt above, with these lines added:
 
 ```text
 This file is chunk <index>/<total> of the single session <id>; other chunks hold its other entries.
-Read to the file's last line and add "chunk": { "index", "total" } to your JSON object, copied from
-that line. If you cannot reach the last line, return { "chunk": null, "observations": [] }.
+Read every line. Add "entriesRead" (the number of entry lines you read) and "trailerEntries" (the
+entry count the file's last line names) to your JSON object. If you cannot reach the last line,
+return { "entriesRead": null, "trailerEntries": null, "observations": [] }.
 ```
 
-A chunk counts as read only when its reply's `chunk` equals the `chunks[]` item's `index` and
-`total`. Hold the session's chunk observations until every chunk is read, then merge them. If any
+Do not put the chunk's entry count in the prompt. A chunk counts as read only when both
+`entriesRead` and `trailerEntries` equal the `chunks[]` item's `counts.entries`. Hold the session's chunk observations until every chunk is read, then merge them. If any
 chunk fails or does not match, discard all of that session's chunk observations, so none reach a
 follow-up or count twice, and fall back to the oversized-session prompt below.
 
