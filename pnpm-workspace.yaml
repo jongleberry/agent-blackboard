@@ -4,4 +4,3 @@ allowBuilds:
   esbuild: true
 overrides:
   'github-actionlint>tar': '8.0.2'
-  '@modelcontextprotocol/sdk>cross-spawn': '>=7.1.2 <8'
