@@ -94,6 +94,8 @@ export interface SnapshotPartition {
 
 /** One byte-bounded file holding a contiguous run of one oversized session's entries. */
 export interface SnapshotChunk extends SnapshotPartition {
+  /** The chunk file's own manifest record, including its position. */
+  manifest: SnapshotManifest & { chunk: { index: number; total: number } }
   /** 1-based position of this chunk within its session. */
   index: number
   /** Number of chunk files the session was split into. */

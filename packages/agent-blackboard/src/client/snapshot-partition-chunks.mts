@@ -41,10 +41,14 @@ async function* blockLines(block: SnapshotBlock): AsyncGenerator<string> {
   }
 }
 
+function chunkManifest(context: ChunkContext, entries: number, chunk: Position) {
+  return { ...manifestFor(context.manifest, { sessions: 1, entries }), chunk }
+}
+
 function terminalFor(context: ChunkContext, entries: number, chunk: Position): string {
-  const block = { sessions: 1, entries }
-  const manifest = { ...manifestFor(context.manifest, block), chunk }
-  return context.format.trailer({ ...block, chunk }, snapshotLine({ type: 'manifest', manifest }))
+  const manifest = chunkManifest(context, entries, chunk)
+  const block = { sessions: 1, entries, chunk }
+  return context.format.trailer(block, snapshotLine({ type: 'manifest', manifest }))
 }
 
 /** Entries per chunk, or undefined when any single entry cannot fit a chunk by itself. The
@@ -124,7 +128,7 @@ async function publishChunk(
     path,
     counts: countsFor({ sessions: 1, entries }, body.byteLength),
     checksum: { algorithm: 'sha256', value: createHash('sha256').update(body).digest('hex') },
-    manifest: manifestFor(context.manifest, { sessions: 1, entries }),
+    manifest: chunkManifest(context, entries, chunk),
     ...chunk,
   }
 }

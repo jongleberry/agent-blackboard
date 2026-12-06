@@ -148,6 +148,8 @@ describe.each([
       expect(rows.filter((row) => row.type === 'session')).toHaveLength(1)
       const last = rows.at(-1)!
       expect(last.chunk ?? last.manifest.chunk).toEqual({ index: chunk.index, total: chunk.total })
+      expect(chunk.manifest.chunk).toEqual({ index: chunk.index, total: chunk.total })
+      if (last.type === 'manifest') expect(last.manifest).toEqual(chunk.manifest)
       seen.push(...mine)
     }
     expect(item.chunks.map((chunk) => chunk.index)).toEqual(
