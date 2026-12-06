@@ -59,20 +59,27 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
    `repositories`) each followed
    by that session's entries (`createdAt`, `data`). Cite an entry by its session line's `sessionId`
    plus the entry's `createdAt`.
-   A session too large for one partition is never split or included: the response lists it in
-   `oversized` (`sessionId`, `entries`, `bytes`) and partitions the rest. Do not raise `maxBytes`
-   past what a small model can read. For each oversized session, dispatch one more small-model
-   reader with the oversized-session prompt in the
-   [output schema reference](references/output-schema.md): it reads the session once with
+   A session too large for one partition is left out of the partitions and listed in `oversized`
+   (`sessionId`, `entries`, `bytes`, `chunked`, `chunks`). When `chunked` is true its entries are
+   written, in order, as byte-bounded chunk files in `chunks` (`path`, `index`, `total`). Do not
+   raise `maxBytes` past what a small model can read. For each chunk, dispatch one small-model
+   reader with the partition prompt plus the chunk note in the
+   [output schema reference](references/output-schema.md). A chunk counts as read only when the
+   entry count its reader read and the count its file's last line names both equal the item's
+   `counts.entries`, which the reader is not told. Hold each session's chunk observations until every chunk is read, then merge them. A
+   session whose chunks were all read counts as distilled, like a partitioned one. When any chunk
+   fails or does not match, discard all of that session's chunk observations. When `chunked` is
+   false, or a chunk failed, dispatch one more small-model
+   reader with the oversized-session prompt in that reference: it reads the session once with
    `entry_get`, applies the sweep's repository filter itself, and reports `read: false` if the read
-   fails or the session does not fit. List every oversized session in `oversizedSessions`, and
-   never archive one in this run.
+   fails or the session does not fit. List each such session in `oversizedSessions`, and never
+   archive one in this run.
    Untagged entries are dropped for a repository sweep (tags are never inferred). Nothing matched
    only when both `partitions` and `oversized` are empty. Record `directory` from the response so cleanup removes
    both the snapshot and the partition directory.
 
 3. **Read partitions with small models, then group by root cause.**
-   Dispatch one subagent per partition file, using a small, inexpensive model (such as Haiku) with
+   Dispatch one subagent per partition file (and per chunk file, above), using a small, inexpensive model (such as Haiku) with
    the prompt in the [output schema reference](references/output-schema.md). Do not read or filter
    partitions in the coordinating model. Then, as the coordinator:
    - Merge candidate observations across partitions. Entries may carry a short friction name
@@ -101,7 +108,7 @@ Run cleanup in a `finally`-style step regardless of success, empty results, or e
      and leave it out of `archivedSessions`. Record `archivedAt` for each archived session.
    - In a repository-scoped sweep, do **not** archive a session whose `data.repositories` lists
      other repositories that were not part of this sweep.
-   - Never archive an oversized session: it was read live, not from the export.
+   - Never archive a session left in `oversizedSessions`: it was read live or not at all.
 
 6. **Always clean up snapshot artifacts.**
    Call `snapshot_cleanup` before returning, even if zero sessions matched or an earlier step

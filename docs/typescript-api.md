@@ -322,7 +322,8 @@ and applied filters), then each kept session as a `{"type":"session","sessionId"
 "agent","lastEntryAt","repositories"}` line (the exported `lastEntryAt`, and the session's own tags, or null) followed by its entries as
 `{"createdAt","schemaId"?,"data"}` lines, then a `{"type":"digest-summary"}` line with the partition's
 session and entry counts. Entry `data` is copied unchanged. A session never splits across
-partitions, and an entry is cited by the `sessionId` of the session line before it plus its
+partitions (an oversized one is written as `<prefix>-oversized-<n>-<k>.jsonl` chunk files listed in
+`oversized[].chunks`, or `chunked: false` when one entry cannot fit `maxBytes`), and an entry is cited by the `sessionId` of the session line before it plus its
 `createdAt`. Digest files live in the same owned directory, so cleanup removes them. When every entry is
 filtered out, no partition files are written. With none of the three options set, output is
 unchanged.

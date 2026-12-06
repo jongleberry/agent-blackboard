@@ -26,10 +26,10 @@ import {
   writeSnapshotMarker,
 } from './snapshot-artifact-ownership.mjs'
 import { removeDetached, removeDirectoryContents, restore } from './snapshot-artifact-removal.mjs'
-import { assertExactFile, copyBlock } from './snapshot-partition-copy.mjs'
+import { assertExactFile, assertPartitionFile, copyBlock } from './snapshot-partition-copy.mjs'
 import { readLines } from './snapshot-partition-io.mjs'
 import { stageSnapshot } from './snapshot-partition-read.mjs'
-import { assertPartitionFile, writePartitions } from './snapshot-partition-write.mjs'
+import { writePartitions } from './snapshot-partition-write.mjs'
 import { Snapshots } from './snapshots.mjs'
 
 const snapshotsToRemove = new Set<string>()
@@ -430,7 +430,13 @@ it('validates generated paths, record structure, limits, and cleanup targets', a
     expect(mixed.partitions[0]!.counts.sessions).toBe(1)
     expect(await readFile(mixed.partitions[0]!.path, 'utf8')).not.toContain('"id":"two"')
     expect(mixed.oversized).toEqual([
-      { sessionId: 'two', entries: 1, bytes: expect.any(Number) as number },
+      {
+        sessionId: 'two',
+        entries: 1,
+        bytes: expect.any(Number) as number,
+        chunked: false,
+        chunks: [],
+      },
     ])
     expect(mixed.oversized[0]!.bytes).toBeGreaterThan(2048)
     await snapshots.cleanup({ directory: mixed.directory })

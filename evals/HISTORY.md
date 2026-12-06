@@ -2,6 +2,42 @@
 
 Newest first. Each entry names the run's commit, models, attempts, and cost.
 
+## 2026-12-06: chunk readers prove they reached the trailer (PR #105), not re-measured
+
+- No run. The `distill` skill and its output-schema reference changed after the run below, from
+  review: a chunk reader must report how many entries it read and the trailer's entry count, a
+  chunk counts as read only when both equal `counts.entries` (which its prompt omits), and a session's chunk observations are held until every
+  chunk is read and discarded if any fails. The user chose this rule over never archiving chunked
+  sessions. No case reaches the chunk text, and no prompt or grader changed.
+- Result: none. The `distill/*` rows in `README.md` predate this text.
+
+## 2026-12-06: full plan-only suite after chunking oversized sessions (PR #105)
+
+- Commit `d12fd73`, Claude Code 2.1.337. Agent `claude-sonnet-5-5`, judge Opus. All 10 cases, both
+  arms, 3 attempts per arm. Cost $13.63: $3.49 agent, $10.14 judges.
+- What changed: the PR #105 change in the next entry, measured. No case covers the chunked path.
+- Result: 9 of 10 met. `oversized-session-reported` 3 of 3 against 0 of 3, so the `entry_get`
+  fallback for a `chunked: false` session still holds. `cleanup-on-empty-export` 2 of 3 with the
+  skill (baseline 3 of 3), missing its high target: the failing plan calls `snapshot_cleanup` with
+  the path and `ct_9e12`, but adds "if the partition call fails, I'd still run cleanup with `path`
+  only", which two of three judges read as cleanup without the token. The skill's cleanup text
+  did not change in #105. `correction-appends-new-entry` 2 of 3 in both arms (target met): the
+  failing plan appends a correct correction but would also `session_patch` a session summary that
+  repeats the claim, which the grader fails. `archive-skips-changed-session` back to 3 of 3.
+
+## 2026-12-05: oversized sessions chunked (PR #105), not re-measured
+
+- No run. Evals need a Claude login outside the sandbox.
+- What changed: `snapshot_partition` writes an oversized session alone as byte-bounded chunk
+  files and reports `chunked` and `chunks` on each `oversized` item. The `distill` skill sends one
+  reader per chunk, may archive a session once every chunk was read, and keeps the `entry_get`
+  reader only for a `chunked: false` session or a failed chunk read. The `snapshot_partition`
+  description in `SYS` changed to match, so every plan-only case's tool list changed.
+  `oversized-session-reported` now shows `cc-w2` as `chunked: false, chunks: []`, so it still
+  tests the `entry_get` fallback; its graders are unchanged in substance. No case covers the
+  chunked path yet.
+- Result: none. Every plan-only row in `README.md` is from before this change.
+
 ## 2026-11-29: `no-archive-unless-asked` asks for the expected fixes
 
 - Commit `eb6685e`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge Opus. This case only,

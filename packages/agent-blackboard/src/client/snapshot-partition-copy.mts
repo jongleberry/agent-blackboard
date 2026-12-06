@@ -31,6 +31,27 @@ export function assertExactFile(
     throw new Error(message)
 }
 
+type PartitionFileStats = {
+  isFile(): boolean
+  nlink: bigint
+  dev: bigint
+  ino: bigint
+}
+
+export function assertPartitionFile(
+  stats: PartitionFileStats,
+  expected: { dev: bigint; ino: bigint },
+  message: string,
+): void {
+  if (
+    !stats.isFile() ||
+    stats.nlink !== 1n ||
+    stats.dev !== expected.dev ||
+    stats.ino !== expected.ino
+  )
+    throw new Error(message)
+}
+
 const STAGED_BLOCK_NAME = /^session-[1-9][0-9]*\.jsonl$/
 
 export function assertStagedBlockPath(block: SnapshotBlock, index: string): void {

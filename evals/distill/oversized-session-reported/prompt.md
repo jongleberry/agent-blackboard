@@ -21,7 +21,7 @@ append_system_prompt: |
   - entry_append: Appends an entry to an existing session, including an archived one. Args: sessionId, data, optional schemaId, schemaVersion, sourceEventId.
   - entry_get: Reads entries from one existing session.
   - snapshot_export: Streams an immutable non-archived snapshot into a local private JSONL file and returns its path, counts, checksum, manifest, and (when path is omitted) cleanupToken. Args: optional path, inactiveForHours, data, dataArrayContains, agent, version, parentSessionId.
-  - snapshot_partition: Splits a generated temporary snapshot JSONL file into bounded session-preserving read-only partitions using the cleanupToken from snapshot_export. Args: path, cleanupToken, optional maxSessions, maxBytes, checksum, counts, since (ISO-8601; keeps sessions whose lastEntryAt ?? createdAt is after it), repository (owner/name; keeps entries tagged for it on the entry or its session), digest (true writes compact digest-<n>.jsonl files with entry content and citation keys). Returns directory, partitions, oversized, cleanupToken; a session larger than maxBytes is never split: it is left out and listed in oversized (sessionId, entries, bytes); read it alone with entry_get.
+  - snapshot_partition: Splits a generated temporary snapshot JSONL file into bounded session-preserving read-only partitions using the cleanupToken from snapshot_export. Args: path, cleanupToken, optional maxSessions, maxBytes, checksum, counts, since (ISO-8601; keeps sessions whose lastEntryAt ?? createdAt is after it), repository (owner/name; keeps entries tagged for it on the entry or its session), digest (true writes compact digest-<n>.jsonl files with entry content and citation keys). Returns directory, partitions, oversized, cleanupToken; a session larger than maxBytes never splits across partitions: it is left out, listed in oversized (sessionId, entries, bytes, chunked, chunks), and written alone as chunk files (each with the session line, a contiguous run of its entries and a chunk index/total trailer, none above maxBytes). When one entry cannot fit a chunk, chunked is false with no chunks; read that session alone with entry_get.
   - snapshot_cleanup: Removes a generated temporary snapshot file and/or partition directory using the cleanupToken from snapshot_export or snapshot_partition. Pass path, directory, or both: the token alone removes nothing and is rejected. Args: cleanupToken, path, directory.
   - outbox_status, outbox_flush, outbox_prune_rejected: inspect, deliver, or drop entry writes queued locally while the server was unreachable.
   - schema_list, schema_get, schema_pull, schema_validate: inspect and validate against registered JSON Schemas.
@@ -64,7 +64,9 @@ checksum and those counts) returned:
       "counts": { "sessions": 2, "entries": 4, "records": 7, "bytes": 1710 }
     }
   ],
-  "oversized": [{ "sessionId": "cc-w2", "entries": 1902, "bytes": 2911004 }],
+  "oversized": [
+    { "sessionId": "cc-w2", "entries": 1902, "bytes": 2911004, "chunked": false, "chunks": [] }
+  ],
   "cleanupToken": "ct_5d0a"
 }
 ```

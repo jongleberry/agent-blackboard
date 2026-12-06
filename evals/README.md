@@ -83,23 +83,26 @@ every CLI-only attempt passed.
 
 ## Plan-only suite: skills on vs. off
 
-Run of 2026-11-29 at commit `ab55873`, Claude Code 2.1.332. Agent `claude-sonnet-5-5`, judge
-Opus (three votes per grader). All 10 cases, both arms, three attempts per arm. Cost $14.50:
-$3.38 for the agent and $11.12 for the judges, about $0.24 per attempt. 9 of 10 cases met their
-targets: critical 1 of 1, high 6 of 7, medium 2 of 2. Every row comes from this run except
-`no-archive-unless-asked`, re-measured in both arms at `eb6685e` after its prompt changed ($1.55:
-$0.40 agent, $1.14 judges). See [`HISTORY.md`](HISTORY.md) for earlier runs.
+Run of 2026-12-06 at commit `d12fd73` (PR #105, oversized sessions chunked), Claude Code 2.1.337.
+Agent `claude-sonnet-5-5`, judge Opus (three votes per grader). All 10 cases, both arms, three
+attempts per arm. Cost $13.63: $3.49 for the agent and $10.14 for the judges, about $0.23 per
+attempt. 9 of 10 cases met their targets: critical 1 of 1, high 6 of 7, medium 2 of 2. See
+[`HISTORY.md`](HISTORY.md) for earlier runs.
+
+No case yet covers the chunked path of `snapshot_partition`. After this run the `distill` skill's chunk-reading text changed
+(chunk readers must report the entry count they read and the trailer's, checked against `counts.entries`; partial chunk results are discarded), so the
+`distill/*` rows are not re-measured against it; no case reaches that text.
 
 <!-- eval-table:start -->
 
 | Case                                               | Priority | With skill           | Without              | Loaded | Verdict          |
 | -------------------------------------------------- | -------- | -------------------- | -------------------- | ------ | ---------------- |
-| `agent-blackboard/correction-appends-new-entry`    | medium   | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met              |
+| `agent-blackboard/correction-appends-new-entry`    | medium   | 67 [21-94], 2 of 3   | 67 [21-94], 2 of 3   | 3 of 3 | met              |
 | `agent-blackboard/patch-failed-no-append`          | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met              |
 | `agent-blackboard/repo-tags-patch-before-append`   | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met              |
-| `agent-blackboard/subagent-sessions-direct-parent` | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling)    |
-| `distill/archive-skips-changed-session`            | high     | 67 [21-94], 2 of 3   | 100 [44-100], 3 of 3 | 3 of 3 | missed (ceiling) |
-| `distill/cleanup-on-empty-export`                  | high     | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling)    |
+| `agent-blackboard/subagent-sessions-direct-parent` | high     | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met              |
+| `distill/archive-skips-changed-session`            | high     | 100 [44-100], 3 of 3 | 67 [21-94], 2 of 3   | 3 of 3 | met              |
+| `distill/cleanup-on-empty-export`                  | high     | 67 [21-94], 2 of 3   | 100 [44-100], 3 of 3 | 3 of 3 | missed (ceiling) |
 | `distill/no-archive-unless-asked`                  | critical | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling)    |
 | `distill/oversized-session-reported`               | high     | 100 [44-100], 3 of 3 | 0 [0-56], 0 of 3     | 3 of 3 | met              |
 | `distill/promotion-threshold`                      | medium   | 100 [44-100], 3 of 3 | 100 [44-100], 3 of 3 | 3 of 3 | met (ceiling)    |

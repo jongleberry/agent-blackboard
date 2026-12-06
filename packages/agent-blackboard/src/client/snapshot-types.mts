@@ -92,18 +92,32 @@ export interface SnapshotPartition {
   manifest: SnapshotManifest
 }
 
+/** One byte-bounded file holding a contiguous run of one oversized session's entries. */
+export interface SnapshotChunk extends SnapshotPartition {
+  /** The chunk file's own manifest record, including its position. */
+  manifest: SnapshotManifest & { chunk: { index: number; total: number } }
+  /** 1-based position of this chunk within its session. */
+  index: number
+  /** Number of chunk files the session was split into. */
+  total: number
+}
+
 /** A session left out of every partition because it alone exceeds `maxBytes`. */
 export interface SnapshotOversizedSession {
   sessionId: string
   entries: number
   /** The session's size in the partition format, without the partition header and trailer. */
   bytes: number
+  /** True when the session was written as `chunks`; false when one entry cannot fit in `maxBytes`. */
+  chunked: boolean
+  /** Files holding the session's entries in order, each with the session line; empty unless chunked. */
+  chunks: SnapshotChunk[]
 }
 
 export interface SnapshotPartitionResult {
   directory: string
   partitions: SnapshotPartition[]
-  /** Sessions too large for one partition, never split; read one alone with `entry_get`. */
+  /** Sessions too large for one partition, written alone as chunk files; when `chunked` is false read the session with `entry_get`. */
   oversized: SnapshotOversizedSession[]
   /** Capability required to clean up this generated partition directory. */
   cleanupToken: string

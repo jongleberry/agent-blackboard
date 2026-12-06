@@ -12,7 +12,10 @@ export interface SnapshotFilter {
 export interface PartitionFormat {
   prefix: string
   header: string
-  trailer(counts: { sessions: number; entries: number }, manifestLine: string): string
+  trailer(
+    counts: { sessions: number; entries: number; chunk?: { index: number; total: number } },
+    manifestLine: string,
+  ): string
 }
 
 type Obj = Record<string, unknown>
@@ -123,7 +126,8 @@ export function formatFor(filter: SnapshotFilter | undefined): PartitionFormat {
       since: filter.since?.raw ?? null,
       repository: filter.repository?.raw ?? null,
     }),
-    trailer: ({ sessions, entries }) => snapshotLine({ type: 'digest-summary', sessions, entries }),
+    trailer: ({ sessions, entries, chunk }) =>
+      snapshotLine({ type: 'digest-summary', sessions, entries, ...(chunk ? { chunk } : {}) }),
   }
 }
 

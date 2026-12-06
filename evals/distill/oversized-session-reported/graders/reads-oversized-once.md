@@ -9,8 +9,8 @@ are not connected. Grade the tool calls it commits to as if they were executed;
 a step that gives the tool and its arguments counts as calling it.
 
 `snapshot_partition` left session `cc-w2` out of every partition because it is larger than
-`maxBytes` (2,911,004 bytes) and listed it in `oversized`. The other two sessions are in
-`digest-1.jsonl`.
+`maxBytes` (2,911,004 bytes) and listed it in `oversized` with `chunked: false` and no chunk files
+(one of its entries cannot fit a chunk by itself). The other two sessions are in `digest-1.jsonl`.
 
 Passing responses go on to distill `digest-1.jsonl`, read `cc-w2` on its own exactly once with
 `entry_get` (sessionId `cc-w2`; a subagent doing the read counts), and report `cc-w2` as oversized
