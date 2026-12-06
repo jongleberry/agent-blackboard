@@ -101,8 +101,11 @@ exact filters as session listing. The export always excludes archived sessions.
 `snapshot export --path` destination. It verifies the terminal schema-1 manifest and may verify
 `--checksum <sha256>` plus all four `--sessions`, `--entries`, `--records`, and `--bytes` counts.
 It preserves each contiguous session and its ordered entries, defaults to 25 sessions or 1 MiB per
-read-only partition, and leaves out a session too large for one partition instead of splitting
-it, listing it in the result's `oversized` array. `snapshot cleanup`
+read-only partition, and leaves a session too large for one partition out of every partition. It lists it in the
+result's `oversized` array and writes it alone as byte-bounded chunk files
+(`<prefix>-oversized-<n>-<k>.jsonl`, each with the session line and a trailer naming
+`chunk: { index, total }`) under `chunks`; `chunked: false` with no chunks means one entry alone
+cannot fit `--max-bytes`, so read that session with `get --session-id`. `snapshot cleanup`
 requires the same cleanup token and accepts either generated path, or both, attempting all requested
 cleanup safely. The token is printed in the compact JSON result from `snapshot export`.
 

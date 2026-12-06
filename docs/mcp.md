@@ -47,9 +47,15 @@ session-preserving read-only partition files:
 `path` and `cleanupToken` are required; `maxSessions`, `maxBytes`, `checksum`, `counts`, `since`,
 `repository`, and `digest` are optional. Enforces the same generated-path and ownership checks as `agent-blackboard snapshot partition`,
 returning `{ "directory", "partitions", "oversized", "cleanupToken" }`. A session larger than
-`maxBytes` on its own is never split: it is left out of every partition and listed in `oversized`
-as `{ "sessionId", "entries", "bytes" }` (`bytes` is its size in the partition format), so one
-large session no longer fails the whole snapshot. Read such a session alone with `entry_get`.
+`maxBytes` on its own never splits across partitions: it is left out of every partition and listed
+in `oversized` as `{ "sessionId", "entries", "bytes", "chunked", "chunks" }` (`bytes` is its size in
+the partition format). It is written alone as read-only chunk files
+`<partition|digest>-oversized-<n>-<k>.jsonl` in the same directory (`n` numbers the oversized
+session, `k` the chunk): each holds the format header, the session line, a contiguous run of its
+entries in order, and a trailer naming `chunk: { index, total }`, and none exceeds `maxBytes`. Each
+`chunks` item is `{ "path", "counts", "checksum", "manifest", "index", "total" }`. When one entry
+cannot fit a chunk by itself, no chunk file is written and the item is `"chunked": false` with
+`"chunks": []`; read that session alone with `entry_get`. Entry data is never truncated.
 
 Opt-in filters run client-side, so they work against any server and change nothing in the
 `GET /snapshot` query: `since` (ISO-8601) keeps sessions whose `lastEntryAt ?? createdAt` is
@@ -62,7 +68,7 @@ and applied filters), then each kept session as a `{"type":"session","sessionId"
 "agent","lastEntryAt","repositories"}` line (the exported `lastEntryAt`, and the session's own tags, or null) followed by its entries as
 `{"createdAt","schemaId"?,"data"}` lines, then a `{"type":"digest-summary"}` line with the partition's
 session and entry counts. Entry `data` is copied unchanged. A session never splits across
-partitions, and an entry is cited by the `sessionId` of the session line before it plus its
+partitions (an oversized one is chunked as above), and an entry is cited by the `sessionId` of the session line before it plus its
 `createdAt`. Digest files live in the same owned directory, so cleanup removes them. When every entry is
 filtered out, no partition files are written. With none of the three options set, output is
 unchanged.

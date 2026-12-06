@@ -38,8 +38,10 @@ Return one JSON object to the caller:
 - `followUps`: sorted with recurring and high-severity items first. Reject vague titles like
   "improve reliability".
 - `archivedSessions`: always `[]` unless the caller explicitly requested archival.
-- `oversizedSessions`: every session `snapshot_partition` listed in `oversized`, with `read`
-  `false` when its reader reported `read: false`. Never archived. `[]` when there were none.
+- `oversizedSessions`: every session `snapshot_partition` listed in `oversized` that was not fully
+  read from its chunks (`chunked: false`, or a chunk read failed), with `read` `false` when its
+  `entry_get` reader reported `read: false`. Never archived. `[]` when there were none. A session
+  whose chunks were all read goes in `distilledSessions` instead.
 - `cleanedUp`: `true` once `snapshot_cleanup` succeeds.
 
 ## Parallel partition inspection prompt
@@ -62,10 +64,24 @@ Use null for any missing field; never invent values.
 Do not call session_archive, snapshot_cleanup, file tickets, or edit repository files.
 ```
 
+## Chunk reader prompt
+
+A chunk file of an `oversized` session (`chunks[]`) has the same layout as a partition file: a
+header, one session line, a run of that session's entries, and a summary or manifest line naming
+`chunk: { index, total }`. Give each chunk to its own small-model reader with the partition prompt
+above, with this line added:
+
+```text
+This file is chunk <index>/<total> of the single session <id>; other chunks hold its other entries.
+```
+
+Merge the readers' observations for that session. If any chunk read fails, treat the session as
+unread: fall back to the oversized-session prompt below.
+
 ## Oversized-session prompt
 
-A session listed in `oversized` has no partition file. Give it its own small-model reader, once
-per session, with this prompt. Fill in `<repository>` for a repository sweep, or write "none":
+A session listed in `oversized` with `chunked: false`, or one whose chunk read failed, has no
+usable file. Give it its own small-model reader, once per session, with this prompt. Fill in `<repository>` for a repository sweep, or write "none":
 
 ```text
 Call entry_get once: { "sessionId": "<id>", "format": "jsonl" }. Do not call it again or page it.

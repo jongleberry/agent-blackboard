@@ -12,36 +12,22 @@ import {
 import { readLines, writeAll } from './snapshot-partition-io.mjs'
 import { assertDirectoryIdentity, captureDirectoryIdentity } from './snapshot-artifact-removal.mjs'
 import { formatFor, type PartitionFormat } from './snapshot-digest.mjs'
-import { assertExactFile, assertStagedBlockPath, copyBlock } from './snapshot-partition-copy.mjs'
+import {
+  assertExactFile,
+  assertPartitionFile,
+  assertStagedBlockPath,
+  copyBlock,
+} from './snapshot-partition-copy.mjs'
+import { writeChunks } from './snapshot-partition-chunks.mjs'
 import type {
   SnapshotManifest,
   SnapshotOversizedSession,
   SnapshotPartition,
 } from './snapshot-types.mjs'
 
-type PartitionFileStats = {
-  isFile(): boolean
-  nlink: bigint
-  dev: bigint
-  ino: bigint
-}
-
-export function assertPartitionFile(
-  stats: PartitionFileStats,
-  expected: { dev: bigint; ino: bigint },
-  message: string,
-): void {
-  if (
-    !stats.isFile() ||
-    stats.nlink !== 1n ||
-    stats.dev !== expected.dev ||
-    stats.ino !== expected.ino
-  )
-    throw new Error(message)
-}
-
 /** Replays staged groups into bounded, immutable partition files. A session too large for one
- *  partition is never split: it is left out and listed in `oversized`. */
+ *  partition is never split across partitions: it is written alone as byte-bounded chunk files
+ *  and listed in `oversized` (with no chunks when one entry alone cannot fit). */
 export async function writePartitions(
   index: string,
   indexIdentity: { dev: string; ino: string; size: string },
@@ -164,7 +150,13 @@ export async function writePartitions(
       const block = JSON.parse(sourceLine) as SnapshotBlock
       assertStagedBlockPath(block, index)
       if (headerBytes.byteLength + block.bytes + Buffer.byteLength(terminalFor(block)) > maxBytes) {
-        oversized.push({ sessionId: block.sessionId, entries: block.entries, bytes: block.bytes })
+        oversized.push(
+          await writeChunks(
+            { manifest, directory, maxBytes, format, assertOutput },
+            block,
+            oversized.length + 1,
+          ),
+        )
         continue
       }
       if (active && active.block.sessions + block.sessions > maxSessions) await finish()
