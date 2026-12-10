@@ -12,9 +12,9 @@
     "teardown": "node infra/teardown.mjs"
   },
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "^3.1178.0",
-    "@aws-sdk/lib-dynamodb": "^3.1178.0",
-    "@sentry/aws-serverless": "11.19.0",
+    "@aws-sdk/client-dynamodb": "^3.1184.0",
+    "@aws-sdk/lib-dynamodb": "^3.1184.0",
+    "@sentry/aws-serverless": "11.23.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1"
   },
