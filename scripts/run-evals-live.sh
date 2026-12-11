@@ -29,6 +29,8 @@ packages/server/node_modules/.bin/esbuild evals/live/harness/harness.mjs \
   --bundle --platform=node --format=esm --target=node24 --log-level=warning \
   --banner:js="import{createRequire as __cr}from'module';const require=__cr(import.meta.url);" \
   --outfile="$harness/harness.mjs"
+# The bundled CLI reads its version from ../package.json relative to the bundle (src/version.mts).
+cp packages/agent-blackboard/package.json "$stage/package.json"
 
 node=$(command -v node)
 port=${EVAL_HARNESS_PORT:-47811}

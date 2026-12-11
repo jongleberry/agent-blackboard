@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { describe, expect, it, vi } from 'vitest'
 import { createFakeContext } from '../__tests__/cli-context.mjs'
 import { sendJson, sendNdjson, startHttpFixture } from '../__tests__/http-fixture.mjs'
@@ -93,6 +94,15 @@ describe('runCli', () => {
       await rm(result.path, { force: true })
     } finally {
       await fixture.close()
+    }
+  })
+
+  it('prints the package version', async () => {
+    const pkg = JSON.parse(readFileSync(new URL('../../package.json', import.meta.url), 'utf8'))
+    for (const argv of [['version'], ['--version'], ['-v']]) {
+      const ctx = createFakeContext({ env: {} })
+      expect(await runCli(argv, ctx)).toBe(0)
+      expect(ctx.stdoutLines.join('').trim()).toBe(pkg.version)
     }
   })
 

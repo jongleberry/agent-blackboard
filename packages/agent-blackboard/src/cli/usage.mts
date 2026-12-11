@@ -29,6 +29,7 @@ Usage:
   agent-blackboard outbox prune [--id <id>] [--session-id <id>] [--dir <path>]
   agent-blackboard credentials <subcommand>
   agent-blackboard mcp
+  agent-blackboard --version
 
 Omitted session ids and agents resolve from the harness environment (CLAUDE_CODE_SESSION_ID,
 CODEX_THREAD_ID, CURSOR_SESSION_ID, GROK_SESSION_ID) or <worktree>/.local/<harness>-session-id.

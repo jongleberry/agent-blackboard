@@ -15,8 +15,10 @@ import { runSchemas } from './schemas.mjs'
 import { runSessions } from './sessions.mjs'
 import { runSnapshot } from './snapshot.mjs'
 import { USAGE } from './usage.mjs'
+import { VERSION } from '../version.mjs'
 
 const HELP_COMMANDS = new Set(['help', '--help', '-h'])
+const VERSION_COMMANDS = new Set(['version', '--version', '-v'])
 
 export interface RunCliOptions {
   env?: NodeJS.ProcessEnv
@@ -43,6 +45,10 @@ export async function runCli(argv: string[], options: RunCliOptions = {}): Promi
   try {
     if (command === undefined || HELP_COMMANDS.has(command)) {
       writeLine(ctx.stdout, USAGE)
+      return 0
+    }
+    if (VERSION_COMMANDS.has(command)) {
+      writeLine(ctx.stdout, VERSION)
       return 0
     }
     switch (command) {

@@ -208,3 +208,12 @@ agent-blackboard mcp
 ```
 
 See [MCP tools](mcp.md).
+
+## Version
+
+```sh
+agent-blackboard --version
+```
+
+Prints the installed package version (also `-v` or `version`). The MCP server reports the same
+version as its `serverInfo.version`.
