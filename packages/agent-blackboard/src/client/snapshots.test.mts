@@ -40,6 +40,7 @@ function records(includeArrayFilter = false) {
           data: { branch: 'main' },
           ...(includeArrayFilter ? { dataArrayContains: { repositories: 'owner/repo' } } : {}),
           inactiveForHours: 8,
+          ...(includeArrayFilter ? { repository: 'Owner/Repo' } : {}),
         },
         counts: { sessions: 1, entries: 1, records: 3 },
         ordering: {
@@ -65,6 +66,7 @@ it('streams an authenticated snapshot into a read-only JSONL file and verifies i
         data: { branch: 'main' },
         dataArrayContains: { repositories: 'owner/repo' },
         inactiveForHours: 8,
+        repository: 'Owner/Repo',
       },
     })
     const contents = await readFile(destination)
@@ -84,6 +86,44 @@ it('streams an authenticated snapshot into a read-only JSONL file and verifies i
     expect(request.searchParams.get('parentSessionId')).toBe('')
     expect(request.searchParams.get('data')).toBe('{"branch":"main"}')
     expect(request.searchParams.get('dataArrayContains')).toBe('{"repositories":"owner/repo"}')
+    expect(request.searchParams.get('repository')).toBe('Owner/Repo')
+  } finally {
+    await fixture.close()
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+it('names an older server that ignored the repository filter', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'abb-snapshot-test-'))
+  const destination = join(directory, 'old-server.jsonl')
+  const fixture = await startHttpFixture((_req, response) => sendNdjson(response, records()))
+  try {
+    await expect(
+      new Snapshots({ baseUrl: fixture.baseUrl, token: 'secret' }).export({
+        path: destination,
+        selection: { repository: 'owner/repo' },
+      }),
+    ).rejects.toThrow('snapshot server ignored the repository filter')
+    await expect(stat(destination)).rejects.toThrow('ENOENT')
+  } finally {
+    await fixture.close()
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+it('rejects a repository that is not owner/name before any request', async () => {
+  const directory = await mkdtemp(join(tmpdir(), 'abb-snapshot-test-'))
+  const destination = join(directory, 'bad-repository.jsonl')
+  const fixture = await startHttpFixture((_req, response) => sendNdjson(response, records()))
+  try {
+    await expect(
+      new Snapshots({ baseUrl: fixture.baseUrl, token: 'secret' }).export({
+        path: destination,
+        selection: { repository: 'not-a-repository' },
+      }),
+    ).rejects.toThrow('repository must be owner/name')
+    expect(fixture.requests).toHaveLength(0)
+    await expect(stat(destination)).rejects.toThrow('ENOENT')
   } finally {
     await fixture.close()
     await rm(directory, { recursive: true, force: true })

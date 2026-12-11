@@ -24,6 +24,12 @@ export const SNAPSHOT_TOOLS: Tool[] = [
           exclusiveMinimum: 0,
           description: 'Only sessions inactive for this many hours (createdAt if no entries).',
         },
+        repository: {
+          type: 'string',
+          pattern: '^[A-Za-z0-9._-]+/[A-Za-z0-9._-]+$',
+          description:
+            'owner/name: only sessions tagged for it on the session or any entry (data.repositories or data.repository, case-insensitive), each with all its entries. Pass the same repository to snapshot_partition.',
+        },
       },
     },
     annotations: ADDITIVE,

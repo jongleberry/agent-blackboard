@@ -72,6 +72,9 @@ function validateManifest(
   if (typeof manifest.createdAt !== 'string' || typeof manifest.completedAt !== 'string') {
     throw new Error('snapshot terminal manifest is invalid')
   }
+  if (selection?.repository !== undefined && manifest.selection?.repository === undefined) {
+    throw new Error('snapshot server ignored the repository filter; it needs a newer server')
+  }
   const counts = manifest.counts
   if (
     counts.sessions !== state.sessions ||

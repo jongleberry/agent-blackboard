@@ -6,6 +6,12 @@ export interface SnapshotSelection {
   data?: Record<string, unknown>
   dataArrayContains?: Record<string, string>
   inactiveForHours?: number
+  /**
+   * `owner/name`. Keeps only sessions tagged for it on the session or on any of its entries, through
+   * `data.repositories` (array) or `data.repository` (string), case-insensitive: the sessions
+   * `partition`'s `repository` can keep entries from. Each kept session carries all its entries.
+   */
+  repository?: string
 }
 
 export interface SnapshotCounts {

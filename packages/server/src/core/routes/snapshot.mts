@@ -8,12 +8,17 @@ import {
 } from '../response.mjs'
 import type { HandlerRequest, HandlerResponse } from '../types.mjs'
 import { parseListSessionsQuery } from './sessions-query.mjs'
+import { REPOSITORY } from './snapshot-repository.mjs'
 import { streamSnapshot, type SnapshotSelection } from './snapshot-stream.mjs'
 
 function selection(request: HandlerRequest): SnapshotSelection | { error: string } {
   const parsed = parseListSessionsQuery(request.query)
   if (!parsed.ok) return { error: parsed.error }
   const query = parsed.query
+  const repository = request.query.repository
+  if (repository !== undefined && !REPOSITORY.test(repository)) {
+    return { error: 'repository must be owner/name' }
+  }
   return {
     archived: false,
     ...(query.agent === undefined ? {} : { agent: query.agent }),
@@ -24,6 +29,7 @@ function selection(request: HandlerRequest): SnapshotSelection | { error: string
       ? {}
       : { dataArrayContains: query.dataArrayContains }),
     ...(query.inactiveForHours === undefined ? {} : { inactiveForHours: query.inactiveForHours }),
+    ...(repository === undefined ? {} : { repository }),
   }
 }
 

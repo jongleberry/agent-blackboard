@@ -14,10 +14,17 @@ async function prefetchSession(
 ): Promise<PrefetchedSession | undefined> {
   const session = await store.getSession(credId, listed.id)
   if (!session || session.archivedAt !== null) return undefined
-  const entries = store
-    .getEntries(credId, session.id, { sessionVerified: true })
-    [Symbol.asyncIterator]()
+  const entries = openEntries(store, credId, session)
   return { session, entries, first: await entries.next() }
+}
+
+/** Opens a verified session's entries, oldest first. */
+export function openEntries(
+  store: BlackboardStore,
+  credId: string,
+  session: Session,
+): AsyncIterator<SessionEntry> {
+  return store.getEntries(credId, session.id, { sessionVerified: true })[Symbol.asyncIterator]()
 }
 
 /** Starts one entry read per session concurrently; callers emit the results in input order. */
@@ -32,7 +39,8 @@ export async function prefetchSessions(
   return prefetched.filter((session): session is PrefetchedSession => session !== undefined)
 }
 
-async function closeEntries(entries: AsyncIterator<SessionEntry>): Promise<void> {
+/** Ends an entry read early. */
+export async function closeEntries(entries: AsyncIterator<SessionEntry>): Promise<void> {
   if (entries.return) await entries.return()
 }
 

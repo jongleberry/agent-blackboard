@@ -280,7 +280,9 @@ const result = await snapshots.export({
 Streams each selected unarchived session and its entries directly to a new file. Omit `path` to
 create a unique file under the system temporary directory. A supplied path must be absolute and
 must not exist. `selection` supports exact `agent`, `version`, `parentSessionId`, and shallow
-`data` filters plus positive `inactiveForHours`.
+`data` filters plus positive `inactiveForHours` and `repository` (`owner/name`: sessions tagged for
+it on the session or any entry, case-insensitive, each with all its entries; anything else throws
+`repository must be owner/name` before any request).
 
 The method incrementally validates the JSONL records and terminal manifest, computes a SHA-256
 checksum over the exact file bytes, syncs the file, and changes it from private writable mode to
