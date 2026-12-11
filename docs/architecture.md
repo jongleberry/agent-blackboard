@@ -175,4 +175,8 @@ JSONL parsing; the CLI relays response bytes directly.
 terminal manifest. Session blocks are ordered by `createdAt` (ties have no further ordering
 guarantee), and entries by `createdAt` within their session. The snapshot is best-effort rather than transactional: appends concurrent
 with the scan may or may not appear. The response is capped at 190 MiB; an oversized stream ends
-with a `snapshot_too_large` error record instead of a complete manifest.
+with a `snapshot_too_large` error record instead of a complete manifest. A `repository` selection drops
+untagged sessions before they count toward that cap: the server scans an untagged session's
+entries for a tag without holding them, and on the first tagged entry reads the session again from
+its first entry. The cap bounds what the export sends, not what it reads, so a filtered export still
+reads every selected session's entries within the Lambda's 300-second timeout.

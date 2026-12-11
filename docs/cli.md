@@ -76,6 +76,7 @@ agent-blackboard snapshot export
 agent-blackboard snapshot export --path /absolute/path/evidence.jsonl
 agent-blackboard snapshot export --root-only --inactive-for-hours 8
 agent-blackboard snapshot export --data-array-contains '{"repositories":"owner/repo"}'
+agent-blackboard snapshot export --root-only --inactive-for-hours 8 --repository owner/repo
 agent-blackboard snapshot export --agent codex --version 1.0.0 \
   --data '{"repository":"example/tooling"}'
 agent-blackboard snapshot partition --path /tmp/agent-blackboard-snapshot-<uuid>.jsonl \
@@ -96,6 +97,14 @@ manifest. Partial or invalid snapshots are deleted.
 Use `--parent-session-id <id>` for exact children or `--root-only` for roots; the two flags are
 mutually exclusive. `--agent`, `--version`, `--data`, and `--inactive-for-hours` apply the same
 exact filters as session listing. The export always excludes archived sessions.
+
+`--repository <owner/name>` keeps only sessions tagged for that repository on the session or on any
+of its entries (`data.repositories` or `data.repository`, case-insensitive), each with all its
+entries: the sessions `snapshot partition --repository` can keep entries from. Unlike
+`--data-array-contains`, it keeps legacy-tagged and entry-only-tagged sessions. The server applies
+it before the export's 190 MiB limit, so other repositories' sessions do not count toward it. The
+server still reads every selected session's entries to find the tags, so pair it with
+`--inactive-for-hours` on a large blackboard.
 
 `snapshot partition` accepts only a generated temporary export path and its cleanup token, not a caller-selected
 `snapshot export --path` destination. It verifies the terminal schema-1 manifest and may verify

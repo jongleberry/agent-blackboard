@@ -38,6 +38,7 @@ it('exports compact snapshot metadata without exposing JSONL through MCP', async
             data: { branch: 'main' },
             dataArrayContains: { repositories: 'owner/repo' },
             inactiveForHours: 1,
+            repository: 'owner/repo',
           },
           counts: { sessions: 1, entries: 0, records: 2 },
           ordering: {
@@ -60,6 +61,7 @@ it('exports compact snapshot metadata without exposing JSONL through MCP', async
         data: { branch: 'main' },
         dataArrayContains: { repositories: 'owner/repo' },
         inactiveForHours: 1,
+        repository: 'owner/repo',
       },
       { baseUrl: fixture.baseUrl, token: 't' },
     )
@@ -76,6 +78,9 @@ it('exports compact snapshot metadata without exposing JSONL through MCP', async
     expect(() =>
       dispatchTool('snapshot_export', { data: [] }, { baseUrl: fixture.baseUrl, token: 't' }),
     ).toThrow('data')
+    expect(() =>
+      dispatchTool('snapshot_export', { repository: 1 }, { baseUrl: fixture.baseUrl, token: 't' }),
+    ).toThrow('repository')
     expect(() =>
       dispatchTool(
         'snapshot_export',

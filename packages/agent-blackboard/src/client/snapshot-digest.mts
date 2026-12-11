@@ -20,7 +20,8 @@ export interface PartitionFormat {
 
 type Obj = Record<string, unknown>
 
-const REPOSITORY = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/
+/** The `owner/name` form a repository filter accepts. */
+export const REPOSITORY = /^[A-Za-z0-9._-]+\/[A-Za-z0-9._-]+$/
 
 /** Returns undefined when no filtering option is set, so output stays byte-identical. */
 export function filterFrom(

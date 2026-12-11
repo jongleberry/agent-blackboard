@@ -81,6 +81,7 @@ function selectionFrom(flags: Record<string, string | boolean>): SnapshotSelecti
     'snapshot export --data-array-contains',
   )
   const inactiveForHours = inactivitySelection(flags)
+  const repository = optionalString(flags, 'repository')
   return {
     ...(agent === undefined ? {} : { agent }),
     ...(version === undefined ? {} : { version }),
@@ -88,6 +89,7 @@ function selectionFrom(flags: Record<string, string | boolean>): SnapshotSelecti
     ...(data === undefined ? {} : { data }),
     ...(dataArrayContains === undefined ? {} : { dataArrayContains }),
     ...(inactiveForHours === undefined ? {} : { inactiveForHours }),
+    ...(repository === undefined ? {} : { repository }),
   }
 }
 
@@ -177,6 +179,7 @@ export async function runSnapshot(argv: string[], ctx: CliContext): Promise<void
       'data',
       'data-array-contains',
       'inactive-for-hours',
+      'repository',
     ],
     'snapshot export',
   )

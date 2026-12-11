@@ -5,6 +5,7 @@ import {
   type ListSessionsQuery,
 } from '../../store/store.mjs'
 import { closePrefetched, prefetchSessions, type PrefetchedSession } from './snapshot-prefetch.mjs'
+import { selectForRepository } from './snapshot-repository.mjs'
 
 const SNAPSHOT_MAX_BYTES = 190 * 1024 * 1024
 const PREFETCH_SESSIONS = 8
@@ -17,6 +18,8 @@ export interface SnapshotSelection {
   data?: Record<string, unknown>
   dataArrayContains?: Record<string, string>
   inactiveForHours?: number
+  /** owner/name; keeps sessions tagged for it on the session or any entry (case-insensitive). */
+  repository?: string
 }
 
 interface SnapshotManifest {
@@ -46,7 +49,12 @@ function byteLength(value: string): number {
 }
 
 function query(selection: SnapshotSelection, cursor?: string): ListSessionsQuery {
-  return { ...selection, limit: MAX_SESSIONS_LIMIT, ...(cursor === undefined ? {} : { cursor }) }
+  const { repository: _repository, ...sessionFilters } = selection
+  return {
+    ...sessionFilters,
+    limit: MAX_SESSIONS_LIMIT,
+    ...(cursor === undefined ? {} : { cursor }),
+  }
 }
 
 async function* sessionBlock(
@@ -91,6 +99,7 @@ async function* snapshotRecords(
   let sessions = 0
   let entries = 0
   let records = 0
+  const repositoryKey = selection.repository?.toLowerCase()
 
   const tooLarge = line({
     type: 'error',
@@ -113,7 +122,13 @@ async function* snapshotRecords(
       )
       let emitted = false
       try {
-        for (const session of prefetched) {
+        for (const [index, candidate] of prefetched.entries()) {
+          const session =
+            repositoryKey === undefined
+              ? candidate
+              : await selectForRepository(store, credId, candidate, repositoryKey)
+          if (session === undefined) continue
+          prefetched[index] = session
           const sessionEntries = yield* sessionBlock(session, tooLarge, emit)
           if (sessionEntries === undefined) return
           sessions += 1

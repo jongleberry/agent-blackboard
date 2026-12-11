@@ -3,6 +3,7 @@ import { lstat, open } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { isAbsolute, join } from 'node:path'
 import { rawRequest } from './http.mjs'
+import { REPOSITORY } from './snapshot-digest.mjs'
 import { readSnapshot } from './snapshot-response.mjs'
 import { cleanupSnapshotPartitions } from './snapshot-partition-cleanup.mjs'
 import { partitionSnapshot } from './snapshot-partitions.mjs'
@@ -35,6 +36,10 @@ function queryFor(selection: SnapshotSelection = {}): Record<string, string> {
     query.dataArrayContains = JSON.stringify(selection.dataArrayContains)
   if (selection.inactiveForHours !== undefined)
     query.inactiveForHours = String(selection.inactiveForHours)
+  if (selection.repository !== undefined) {
+    if (!REPOSITORY.test(selection.repository)) throw new Error('repository must be owner/name')
+    query.repository = selection.repository
+  }
   return query
 }
 

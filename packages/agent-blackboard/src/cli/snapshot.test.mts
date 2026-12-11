@@ -38,6 +38,7 @@ const records = [
         version: '1',
         data: { branch: 'main' },
         inactiveForHours: 1,
+        repository: 'Owner/Repo',
       },
       counts: { sessions: 1, entries: 0, records: 2 },
       ordering: {
@@ -78,6 +79,8 @@ it('exports a filtered root-only snapshot and emits only its compact result', as
         '{"branch":"main"}',
         '--inactive-for-hours',
         '1',
+        '--repository',
+        'Owner/Repo',
       ],
       ctx,
     )
@@ -87,6 +90,7 @@ it('exports a filtered root-only snapshot and emits only its compact result', as
     const request = new URL(fixture.requests[0]!.url, fixture.baseUrl)
     expect(request.searchParams.get('parentSessionId')).toBe('')
     expect(request.searchParams.get('agent')).toBe('a')
+    expect(request.searchParams.get('repository')).toBe('Owner/Repo')
   } finally {
     await fixture.close()
     await rm(directory, { recursive: true, force: true })

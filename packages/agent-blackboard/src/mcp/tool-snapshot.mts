@@ -49,6 +49,9 @@ function selectionFrom(args: Record<string, unknown>): SnapshotSelection {
     ...(args.inactiveForHours === undefined
       ? {}
       : { inactiveForHours: optionalPositiveNumber(args.inactiveForHours, 'inactiveForHours')! }),
+    ...(args.repository === undefined
+      ? {}
+      : { repository: requiredString(args.repository, 'repository') }),
   }
 }
 
