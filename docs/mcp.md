@@ -22,9 +22,9 @@ Every argument is optional. Omit `path` to create a unique file under the system
 directory. Supported filters are `parentSessionId`, `agent`, `version`, `data`, `dataArrayContains`,
 `inactiveForHours`, and `repository`; archived sessions are never included. `repository`
 (`owner/name`) keeps only sessions tagged for it on the session or on any entry (`data.repositories`
-or `data.repository`, case-insensitive), each with all its entries, so a repository sweep stays
-under the export size limit however much other repositories have journaled. Pass the same
-`repository` to `snapshot_partition` to drop the kept sessions' entries for other repositories.
+or `data.repository`, case-insensitive), each with all its entries. Sessions it drops never count
+toward the export size limit, so only the kept sessions can reach it. Pass the same `repository`
+to `snapshot_partition`, which keeps an entry when the entry or its session is tagged for it.
 
 The result contains `path`, counts (including bytes), a SHA-256 checksum, the verified
 terminal manifest, and — when `path` is omitted — a `cleanupToken` capability required to
