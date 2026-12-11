@@ -1,7 +1,7 @@
 {
   "name": "agent-blackboard",
   "description": "Registers the agent-blackboard MCP server only; its tool descriptions and server instructions carry the usage contract. The agent-journaling plugin in the ratchet-stack marketplace says when to journal and how to distill.",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "author": {
     "name": "Jonathan Ong",
     "email": "jonathanrichardong@gmail.com"

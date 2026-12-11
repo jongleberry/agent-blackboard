@@ -1,6 +1,6 @@
 {
   "name": "agent-blackboard",
-  "version": "0.10.1",
+  "version": "0.11.0",
   "description": "A session-scoped entry stream for autonomous agents, for Codex. Registers the MCP server only; the agent-journaling plugin in the ratchet-stack marketplace says when to journal and how to distill.",
   "author": {
     "name": "Jonathan Ong",
