@@ -2,6 +2,7 @@ import { Server } from '@modelcontextprotocol/sdk/server/index.js'
 import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js'
 import { CallToolRequestSchema, ListToolsRequestSchema } from '@modelcontextprotocol/sdk/types.js'
 import { formatError } from '../format-error.mjs'
+import { VERSION } from '../version.mjs'
 import { dispatchTool } from './dispatch.mjs'
 import { SERVER_INSTRUCTIONS } from './instructions.mjs'
 import { ENTRY_TOOLS } from './schemas.mjs'
@@ -10,7 +11,7 @@ import type { ClientConfig } from '../client/types.mjs'
 import { withClientHarnessMarker } from './session-resolution.mjs'
 import type { SessionResolutionContext } from './session-resolution.mjs'
 
-const SERVER_INFO = { name: 'agent-blackboard', version: '0.0.0' }
+const SERVER_INFO = { name: 'agent-blackboard', version: VERSION }
 
 /**
  * Builds the MCP server with the session and entry tools registered, but does

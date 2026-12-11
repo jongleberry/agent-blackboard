@@ -107,6 +107,7 @@ agent-blackboard snapshot partition --path /tmp/agent-blackboard-snapshot-<uuid>
 agent-blackboard snapshot cleanup --path /tmp/agent-blackboard-snapshot-<uuid>.jsonl \
   --directory /tmp/agent-blackboard-partitions-<suffix> --cleanup-token <cleanup-token>
 agent-blackboard mcp
+agent-blackboard --version
 ```
 
 `partition` only accepts a generated temporary snapshot, preserves each session and its ordered
