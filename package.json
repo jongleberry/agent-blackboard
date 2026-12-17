@@ -33,7 +33,7 @@
     "evals:summary": "python3 scripts/eval-summary.py"
   },
   "devDependencies": {
-    "@types/node": "^26.6.11",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^5.1.2",
     "agent-blackboard": "workspace:*",
     "dependency-cruiser": "^18.9.1",
