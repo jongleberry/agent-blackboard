@@ -12,15 +12,15 @@
     "teardown": "node infra/teardown.mjs"
   },
   "dependencies": {
-    "@aws-sdk/client-dynamodb": "^3.1189.0",
-    "@aws-sdk/lib-dynamodb": "^3.1189.0",
-    "@sentry/aws-serverless": "11.26.0",
+    "@aws-sdk/client-dynamodb": "^3.1190.0",
+    "@aws-sdk/lib-dynamodb": "^3.1190.0",
+    "@sentry/aws-serverless": "11.27.0",
     "ajv": "8.20.0",
     "ajv-formats": "3.0.1"
   },
   "devDependencies": {
     "esbuild": "^0.28.2",
-    "tsx": "^4.23.15"
+    "tsx": "^4.23.16"
   },
   "engines": {
     "node": ">=24.0.0"

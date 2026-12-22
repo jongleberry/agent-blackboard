@@ -38,12 +38,12 @@
     "agent-blackboard": "workspace:*",
     "dependency-cruiser": "^18.9.1",
     "github-actionlint": "^1.7.12",
-    "knip": "^6.55.0",
-    "oxfmt": "^0.82.0",
-    "oxlint": "^1.97.0",
+    "knip": "^6.56.0",
+    "oxfmt": "^0.83.0",
+    "oxlint": "^1.98.0",
     "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2",
-    "vite": "^8.1.7",
+    "vite": "^8.4.3",
     "vitest": "^5.1.2"
   },
   "engines": {
