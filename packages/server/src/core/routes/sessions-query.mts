@@ -1,6 +1,6 @@
 import { MAX_SESSIONS_LIMIT, type ListSessionsQuery } from '../../store/store.mjs'
+import { objectData } from '../body.mjs'
 import type { QueryMap } from '../types.mjs'
-import { objectData } from './sessions.mjs'
 
 export type ListSessionsQueryResult =
   | { ok: true; query: ListSessionsQuery }

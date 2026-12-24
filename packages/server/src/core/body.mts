@@ -63,3 +63,10 @@ export async function readJsonBody(body: RequestBody): Promise<JsonBodyResult> {
     return { ok: false, tooLarge: false }
   }
 }
+
+/** Narrows a parsed JSON value to a plain object (not `null`, not an array). */
+export function objectData(value: unknown): Record<string, unknown> | undefined {
+  return typeof value === 'object' && value !== null && !Array.isArray(value)
+    ? (value as Record<string, unknown>)
+    : undefined
+}

@@ -1,6 +1,6 @@
 import { resolveClientCredential } from '../../auth/client.mjs'
 import type { BlackboardStore } from '../../store/store.mjs'
-import { readJsonBody } from '../body.mjs'
+import { objectData, readJsonBody } from '../body.mjs'
 import { redactCredentials } from '../redact.mjs'
 import {
   errorResponse,
@@ -15,12 +15,6 @@ import { storeErrorResponse } from './store-error.mjs'
 
 function isSessionId(value: unknown): value is string {
   return typeof value === 'string' && /^[A-Za-z0-9._:-]+$/.test(value)
-}
-
-export function objectData(value: unknown): Record<string, unknown> | undefined {
-  return typeof value === 'object' && value !== null && !Array.isArray(value)
-    ? (value as Record<string, unknown>)
-    : undefined
 }
 
 function nonEmptyString(value: unknown): value is string {
