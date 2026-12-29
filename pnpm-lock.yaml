@@ -5,7 +5,7 @@ settings:
   excludeLinksFromLockfile: false
 
 overrides:
-  github-actionlint>tar: 8.0.2
+  github-actionlint>tar: 8.1.4
 
 importers:
 
@@ -2157,8 +2157,8 @@ packages:
     resolution: {integrity: sha512-PLvwBVHOkT+I3o03s88ZTNf9xid1+7kS5qGKxIXUsC8iEfpmvRYCzptLiajDcpbS8tVmMUlAFQk9NdgF1UUQWA==}
     engines: {node: '>=6'}
 
-  tar@8.0.2:
-    resolution: {integrity: sha512-1keL/dBVXwzliTinVjILeV/qZ2K3NNVFpg4JM1h3REOUJFamSLZmzVbCJXS6mF91//NwSaCbQ0gqmNwzE+ExCA==}
+  tar@8.1.4:
+    resolution: {integrity: sha512-ECla8hXoVFtWxeDk4vZe7841EcAwLBP+W6YqKHZ95O+GEiyw5xI94UF6fKe4jTg+fa+njyf2iaBLtpn3zzPx/g==}
     engines: {node: '>=22'}
 
   tinybench@6.2.4:
@@ -3578,7 +3578,7 @@ snapshots:
   github-actionlint@1.7.12:
     dependencies:
       adm-zip: 0.5.18
-      tar: 8.0.2
+      tar: 8.1.4
 
   glob@14.0.9:
     dependencies:
@@ -4119,7 +4119,7 @@ snapshots:
 
   tapable@2.3.6: {}
 
-  tar@8.0.2: {}
+  tar@8.1.4: {}
 
   tinybench@6.2.4: {}
 
