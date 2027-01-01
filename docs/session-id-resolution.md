@@ -10,7 +10,11 @@ letters, numbers, `.`, `_`, `:`, and `-`.
 ## Which id an agent passes
 
 An agent passes its own id explicitly. A missing id is never a reason to skip an entry: when the
-harness gives none, the agent generates `<agent>-<uuid>` once and reuses it for the whole session.
+harness gives none, the agent generates `<agent>-<uuid>` once and reuses it for the whole session, in
+CLI calls too (`--session-id`).
+
+A subagent can inherit its parent's environment, so the id its shell shows may be its parent's. It
+never uses that one: it uses the id it was assigned or generates its own.
 
 Measured on macOS with a read-only probe (a shell command, then `entry_get` with no `sessionId`).
 Cursor's variable is read from its binary, not from a run:
