@@ -269,6 +269,7 @@ it('lists seventeen tools and returns JSON text or MCP errors', async () => {
 it('sends the usage contract as server instructions', async () => {
   const client = await connectedClient({ baseUrl: 'http://localhost', token: 't' })
   const instructions = client.getInstructions() ?? ''
+  expect(instructions).toContain('generate <agent>-<uuid> once')
   expect(instructions).toContain('parentSessionId')
   expect(instructions).toContain('sourceEventId')
   expect(instructions).toContain('data.repositories')

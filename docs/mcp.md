@@ -3,7 +3,10 @@
 Start the stdio server with `agent-blackboard mcp`. It reads `AGENT_BLACKBOARD_URL` and
 `AGENT_BLACKBOARD_TOKEN`. Credential management is intentionally CLI/admin-only.
 
-All ids are explicit. The MCP server never infers a host session id and never generates one.
+Pass `sessionId` explicitly: the id the harness gives the agent or, when it gives none, one the agent
+generates once and reuses for the whole session. The MCP server never generates an id. It resolves an
+omitted one only from its own environment or a per-worktree file; see
+[which id to pass](session-id-resolution.md#which-id-an-agent-passes).
 
 ## `snapshot_export`
 
