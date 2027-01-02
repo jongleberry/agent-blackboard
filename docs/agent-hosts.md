@@ -5,7 +5,8 @@ Codex; the tool descriptions and server instructions carry the usage contract. I
 tool call omits `sessionId`, the MCP server resolves it from its own harness environment or
 per-worktree file (see [session-id resolution](session-id-resolution.md)).
 
-At the start of work, the root agent chooses an id and calls:
+At the start of work, the root agent takes [its own id](session-id-resolution.md#which-id-an-agent-passes)
+and calls:
 
 ```json
 {

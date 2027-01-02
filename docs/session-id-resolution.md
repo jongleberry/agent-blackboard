@@ -7,6 +7,30 @@ harness don't each have to reimplement the same detection and persistence logic.
 An explicit id always wins and is sent as-is. The server validates it with its own rule: URL-safe
 letters, numbers, `.`, `_`, `:`, and `-`.
 
+## Which id an agent passes
+
+An agent passes its own id explicitly. A missing id is never a reason to skip an entry: when the
+harness gives none, the agent generates `<agent>-<uuid>` once and reuses it for the whole session, in
+CLI calls too: `--session-id` for `append` and `get`, and the positional `<session-id>` for
+`sessions create` and `sessions ensure`, which ignore that flag.
+
+A subagent can inherit its parent's environment, so the id its shell shows may be its parent's. It
+never uses that one: it uses the id it was assigned or generates its own.
+
+Measured on macOS with a read-only probe (a shell command, then `entry_get` with no `sessionId`).
+Cursor's variable is read from its binary, not from a run:
+
+| Harness       | Id a shell command can read   | Omitted `sessionId` over MCP |
+| ------------- | ----------------------------- | ---------------------------- |
+| Claude Code   | `CLAUDE_CODE_SESSION_ID`      | Resolves                     |
+| Codex 0.180.0 | `CODEX_THREAD_ID`             | Fails: no session id         |
+| Grok 2.0.31   | `GROK_SESSION_ID`             | Fails: no session id         |
+| Antigravity   | `ANTIGRAVITY_CONVERSATION_ID` | Not measured                 |
+| Cursor        | `CURSOR_CONVERSATION_ID`      | Not measured                 |
+
+The Codex plugin lists `CODEX_THREAD_ID` in `env_vars`, but in that run Codex set it only for
+shell commands, not for the MCP server.
+
 ## Resolution order
 
 `resolveSessionIdentity({ env, cwd, ... })` returns `{ agent, harness, sessionId? }`, or

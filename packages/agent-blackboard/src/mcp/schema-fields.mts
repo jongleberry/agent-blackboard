@@ -9,7 +9,9 @@ export const RESOLVABLE_SESSION_ID = {
   description:
     'Session id. An explicit value always wins; when omitted, it is resolved from the MCP ' +
     "server's harness environment (CLAUDE_CODE_SESSION_ID, CODEX_THREAD_ID, ...) or the " +
-    'per-worktree .local/<harness>-session-id file, and the call fails if none resolves.',
+    'per-worktree .local/<harness>-session-id file, and the call fails if none resolves. Then ' +
+    'read the id in a shell, or generate <agent>-<uuid> once, and pass it. A subagent never ' +
+    "passes its parent's id.",
 }
 
 export const AGENT = {
