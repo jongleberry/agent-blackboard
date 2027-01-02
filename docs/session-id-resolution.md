@@ -11,7 +11,8 @@ letters, numbers, `.`, `_`, `:`, and `-`.
 
 An agent passes its own id explicitly. A missing id is never a reason to skip an entry: when the
 harness gives none, the agent generates `<agent>-<uuid>` once and reuses it for the whole session, in
-CLI calls too (`--session-id`).
+CLI calls too: `--session-id` for `append` and `get`, and the positional `<session-id>` for
+`sessions create` and `sessions ensure`, which ignore that flag.
 
 A subagent can inherit its parent's environment, so the id its shell shows may be its parent's. It
 never uses that one: it uses the id it was assigned or generates its own.
